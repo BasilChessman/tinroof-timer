@@ -1,7 +1,7 @@
 {
   "name": "tinroof-timer",
   "productName": "TinRoof Timer",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Cross-platform speaker countdown timer, protocol-compatible with Irisdown Countdown Timer 2.0 and Bitfocus Companion",
   "main": "src/main/main.js",
   "author": "BasilChessman",
@@ -21,16 +21,47 @@
   "build": {
     "appId": "com.tinrooftimer.app",
     "productName": "TinRoof Timer",
-    "files": ["src/**/*", "package.json"],
-    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
     "mac": {
       "category": "public.app-category.productivity",
-      "target": [{ "target": "dmg", "arch": ["universal"] }]
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ]
     },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "portable": { "artifactName": "${productName}-${version}-portable.exe" }
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.exe"
+    }
   }
 }

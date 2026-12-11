@@ -53,7 +53,7 @@ export function clock12(hms) {
 	const [h, m] = String(hms || '').split(':')
 	if (!h || m === undefined) return ''
 	const hour = parseInt(h, 10)
-	return `${hour % 12 || 12}:${m} ${hour >= 12 ? 'PM' : 'AM'}`
+	return `${hour % 12 || 12}:${m} ${hour >= 12 ? 'pm' : 'am'}`
 }
 
 /** Build the Companion variable values from a state object. */
