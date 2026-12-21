@@ -32,11 +32,7 @@ export function getActions(self) {
 			],
 			callback: async (a, ctx) => {
 				const t = cleanTime(await ctx.parseVariablesInString(a.options.time))
-				if (self.isTinRoofTimer) await self.send(`START ${t}`)
-				else {
-					await self.send(`RESET ${t}`)
-					await self.send('GO')
-				}
+				await self.send(`START ${t}`) // one command, so an invalid time doesn't start the old one
 			},
 		},
 		jog: {
@@ -56,9 +52,9 @@ export function getActions(self) {
 		},
 		message: {
 			name: 'Show message',
-			options: [{ type: 'textinput', id: 'message', label: 'Message (max 90 characters)', useVariables: true }],
+			options: [{ type: 'textinput', id: 'message', label: 'Message (max 90 characters)', default: '', useVariables: true }],
 			callback: async (a, ctx) => {
-				const m = (await ctx.parseVariablesInString(a.options.message)).replace(/[\r\n]+/g, ' ')
+				const m = (await ctx.parseVariablesInString(String(a.options.message ?? ''))).replace(/[\r\n]+/g, ' ')
 				await self.send(`MESSAGE "${m}"`)
 			},
 		},

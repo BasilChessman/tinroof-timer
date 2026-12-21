@@ -1,3 +1,4 @@
+import { StringDecoder } from 'node:string_decoder'
 import { InstanceBase, InstanceStatus, TCPHelper, Regex, runEntrypoint } from '@companion-module/base'
 import { getActions } from './actions.js'
 import { getFeedbacks } from './feedbacks.js'
@@ -52,6 +53,7 @@ class TinRoofTimerInstance extends InstanceBase {
 		delete this.socket
 		this.st = emptyState()
 		this.pending = []
+		this.publish(false) // don't keep showing the previous connection's state
 		if (!this.config.host) {
 			this.updateStatus(InstanceStatus.BadConfig, 'No host')
 			return
@@ -60,17 +62,22 @@ class TinRoofTimerInstance extends InstanceBase {
 		const sock = new TCPHelper(this.config.host, this.config.port || 61002, { reconnect: true })
 		this.socket = sock
 		let buf = ''
-		sock.on('status_change', (status, message) => this.updateStatus(status, message))
+		let utf8 = new StringDecoder('utf8') // a character can be split between two chunks
+		sock.on('status_change', (status, message) => {
+			this.updateStatus(status, message)
+			// covers every way of losing the connection, not only a clean 'end'
+			if (status !== InstanceStatus.Ok) this.publish(false)
+		})
 		sock.on('error', (err) => this.log('debug', `Network error: ${err.message}`))
 		sock.on('connect', () => {
 			buf = ''
+			utf8 = new StringDecoder('utf8')
 			this.pending = []
 			this.raw('VERSION')
 			this.raw('UPDATES ON')
 		})
-		sock.on('end', () => this.publish(false))
 		sock.on('data', (chunk) => {
-			buf += chunk.toString('utf8')
+			buf += utf8.write(chunk)
 			const lines = buf.split(/\r\n|\r|\n/)
 			buf = lines.pop()
 			for (const l of lines) this.onLine(l)

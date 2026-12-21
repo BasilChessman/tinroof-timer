@@ -26,6 +26,7 @@ let controlWin = null
 let outputWin = null
 let outputKey = '' // identifies the current output placement so we only rebuild when needed
 let lastSoundSeconds = null
+let autoMessage = '' // the message shown by "Message at zero", until the timer is reset
 let quitting = false
 
 const S = () => settings.data
@@ -34,7 +35,7 @@ const view = () => buildView(engine.snapshot(), S(), new Date(), speakerInfo())
 function speakerInfo() {
 	const list = S().speakers
 	const cur = S().currentSpeaker
-	const active = !!engine.label && cur >= 0 && cur < list.length && list[cur].name === engine.label
+	const active = !!engine.label && cur >= 0 && cur < list.length && list[cur].id === engine.tag
 	const next = list[cur + 1]
 	return { number: active ? cur + 1 : 0, count: list.length, nextName: next?.name || '', nextNumber: next ? cur + 2 : 0 }
 }
@@ -72,13 +73,9 @@ function targetDisplay() {
 		const d = all.find((x) => String(x.id) === String(s.outputDisplay))
 		if (d) return { display: d, fullscreen: true }
 	}
+	// automatic, or the chosen display isn't connected
 	const secondary = all.find((x) => x.id !== primary.id)
 	if (secondary) return { display: secondary, fullscreen: true }
-	if (s.outputDisplay !== 'auto') {
-		// explicitly chosen display (e.g. the primary) -> honour it
-		const d = all.find((x) => String(x.id) === String(s.outputDisplay))
-		if (d) return { display: d, fullscreen: true }
-	}
 	return { display: primary, fullscreen: false } // single screen: windowed output
 }
 
@@ -108,24 +105,45 @@ function placeOutput(force = false) {
 	} else {
 		Object.assign(opts, { width: 960, height: 540, x: b.x + 60, y: b.y + 60, frame: !s.transparentBackground })
 	}
-	outputWin = new BrowserWindow(opts)
-	outputWin.loadFile(path.join(RENDERER, 'output.html'))
-	outputWin.once('ready-to-show', () => {
+	const win = new BrowserWindow(opts)
+	outputWin = win
+	win.loadFile(path.join(RENDERER, 'output.html'))
+	win.once('ready-to-show', () => {
 		if (t.fullscreen) {
 			// A borderless window covering the display at screen-saver level, which sits above
 			// the menu bar and Dock on that display. Not setSimpleFullScreen on macOS: that hides
 			// the menu bar and Dock app-wide, so they vanish on the main screen as well whenever
 			// TinRoof Timer is the active app.
-			outputWin.setAlwaysOnTop(true, 'screen-saver')
-			outputWin.setBounds(b)
-			outputWin.showInactive()
-		} else outputWin.show()
+			win.setAlwaysOnTop(true, 'screen-saver')
+			win.setBounds(b)
+			win.showInactive()
+			// back on top after showControl() lowered it
+			win.on('focus', () => win.setAlwaysOnTop(true, 'screen-saver'))
+		} else win.show()
 		pushSettings()
 	})
-	outputWin.on('closed', () => {
+	win.on('closed', () => {
 		outputWin = null
 		outputKey = ''
+		// closed by the user (windowed output): same as Hide output, so the button and menu stay right
+		if (!quitting) {
+			settings.update({ hideDisplay: true })
+			pushSettings()
+		}
 	})
+}
+
+/** Bring up the control window, even when the full-screen output covers the same display. */
+function showControl() {
+	if (!controlWin) return
+	if (controlWin.isMinimized()) controlWin.restore()
+	if (outputWin?.isAlwaysOnTop()) {
+		const same = screen.getDisplayMatching(controlWin.getBounds()).id === screen.getDisplayMatching(outputWin.getBounds()).id
+		if (same) outputWin.setAlwaysOnTop(false)
+	}
+	controlWin.show()
+	controlWin.moveTop()
+	controlWin.focus()
 }
 
 function toggleOutput() {
@@ -161,7 +179,10 @@ function checkSounds(v) {
 		if (prev > at && cur <= at) controlWin?.webContents.send('play-sound', snd)
 	}
 	const zeroMsg = String(S().zeroMessage || '').trim()
-	if (S().zeroMessageEnabled && zeroMsg && prev > 0 && cur <= 0) engine.setMessage(zeroMsg)
+	if (S().zeroMessageEnabled && zeroMsg && prev > 0 && cur <= 0) {
+		engine.setMessage(zeroMsg)
+		autoMessage = engine.message
+	}
 }
 
 // ------------------------------------------------------------------ actions
@@ -245,7 +266,9 @@ const actions = {
 	},
 	speaker: (n, start = true) => loadSpeaker(n, start),
 	clearSpeakersDone: () => {
-		settings.update({ speakersDone: [], currentSpeaker: -1 })
+		// back to the top of the list, unless a speaker is on the clock right now
+		const live = engine.state !== 'STOPPED' && speakerInfo().number > 0
+		settings.update({ speakersDone: [], currentSpeaker: live ? S().currentSpeaker : -1 })
 		pushSettings()
 		return true
 	},
@@ -263,14 +286,7 @@ function buildMenu() {
 					label: 'Load default settings…',
 					click: async () => {
 						const r = await dialog.showMessageBox(controlWin, { type: 'question', buttons: ['Cancel', 'Load defaults'], defaultId: 0, message: 'Are you sure you want to delete current settings and load defaults?' })
-						if (r.response === 1) {
-							settings.resetToDefaults()
-							engine.stopAtZero = S().atZero === 'stop'
-							applySystemSettings()
-							net.restart()
-							placeOutput(true)
-							pushSettings()
-						}
+						if (r.response === 1) loadDefaults()
 					},
 				},
 				{ type: 'separator' },
@@ -303,12 +319,32 @@ function buildMenu() {
 	Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
+function loadDefaults() {
+	settings.resetToDefaults()
+	engine.stopAtZero = S().atZero === 'stop'
+	applySystemSettings()
+	net.restart()
+	placeOutput(true)
+	pushSettings()
+}
+
 function applySystemSettings() {
 	try {
 		const want = !!S().loadAtStartup
 		if (app.getLoginItemSettings().openAtLogin !== want) app.setLoginItemSettings({ openAtLogin: want })
 	} catch {}
 	controlWin?.setAlwaysOnTop(!!S().alwaysOnTopControl)
+}
+
+/** Write an exported file; tell the user if it fails (read-only folder, file open in Excel, ...). */
+function writeExport(file, text) {
+	try {
+		fs.writeFileSync(file, text)
+		return true
+	} catch (e) {
+		dialog.showMessageBox(controlWin, { type: 'error', message: 'Could not save the file', detail: e.message })
+		return false
+	}
 }
 
 // ------------------------------------------------------------------ IPC
@@ -327,9 +363,15 @@ function registerIpc() {
 			patch = { ...patch, speakers: speakersLib.normalizeList(patch.speakers) }
 			const ids = new Set(patch.speakers.map((x) => x.id))
 			patch.speakersDone = S().speakersDone.filter((id) => ids.has(id))
-			// keep the cursor on the same speaker if it moved; drop it if deleted
-			const curId = S().speakers[S().currentSpeaker]?.id
-			patch.currentSpeaker = curId ? patch.speakers.findIndex((x) => x.id === curId) : -1
+			// Keep the cursor on the same speaker if it moved. If that speaker was deleted, use the
+			// closest one before it that's left, so NEXT carries on from the same place in the order.
+			patch.currentSpeaker = -1
+			for (let i = S().currentSpeaker; i >= 0 && patch.currentSpeaker < 0; i--) {
+				const id = S().speakers[i]?.id
+				patch.currentSpeaker = patch.speakers.findIndex((x) => x.id === id)
+			}
+			const live = engine.tag && patch.speakers.find((x) => x.id === engine.tag)
+			if (live && live.name !== engine.label) engine.renameLabel(live.name)
 		}
 		const changed = settings.update(patch)
 		if ('atZero' in changed) engine.stopAtZero = S().atZero === 'stop'
@@ -342,12 +384,7 @@ function registerIpc() {
 		return S()
 	})
 	ipcMain.handle('settings:reset', () => {
-		settings.resetToDefaults()
-		engine.stopAtZero = S().atZero === 'stop'
-		applySystemSettings()
-		net.restart()
-		placeOutput(true)
-		pushSettings()
+		loadDefaults()
 		return S()
 	})
 	ipcMain.handle('displays', () => {
@@ -370,8 +407,7 @@ function registerIpc() {
 	ipcMain.handle('speakers:export', async () => {
 		const r = await dialog.showSaveDialog(controlWin, { title: 'Export speakers', defaultPath: 'speakers.csv', filters: [{ name: 'CSV', extensions: ['csv'] }] })
 		if (r.canceled || !r.filePath) return false
-		fs.writeFileSync(r.filePath, speakersLib.toCsv(S().speakers))
-		return true
+		return writeExport(r.filePath, speakersLib.toCsv(S().speakers))
 	})
 	ipcMain.handle('runlog:get', () => runLog.entries)
 	ipcMain.handle('runlog:clear', async () => {
@@ -385,8 +421,7 @@ function registerIpc() {
 	ipcMain.handle('runlog:export', async () => {
 		const r = await dialog.showSaveDialog(controlWin, { title: 'Export run log', defaultPath: 'run-log.csv', filters: [{ name: 'CSV', extensions: ['csv'] }] })
 		if (r.canceled || !r.filePath) return false
-		fs.writeFileSync(r.filePath, runLogCsv(runLog.entries))
-		return true
+		return writeExport(r.filePath, runLogCsv(runLog.entries))
 	})
 	ipcMain.handle('sound:pick', async () => {
 		const r = await dialog.showOpenDialog(controlWin, { title: 'Select an audio file', properties: ['openFile'], filters: [{ name: 'Audio', extensions: ['wav', 'mp3', 'ogg', 'm4a', 'aac', 'flac'] }] })
@@ -397,21 +432,11 @@ function registerIpc() {
 	ipcMain.handle('open:external', (_e, url) => {
 		if (/^https?:\/\//.test(url)) shell.openExternal(url)
 	})
-	ipcMain.on('focus:control', () => {
-		if (!controlWin) return
-		if (controlWin.isMinimized()) controlWin.restore()
-		controlWin.show()
-		controlWin.focus()
-	})
+	ipcMain.on('focus:control', showControl)
 }
 
 // ------------------------------------------------------------------ lifecycle
-app.on('second-instance', () => {
-	if (controlWin) {
-		if (controlWin.isMinimized()) controlWin.restore()
-		controlWin.focus()
-	}
-})
+app.on('second-instance', showControl)
 
 /** The app was renamed from "Speaker Timer": carry its settings over on first launch. */
 function migrateOldSettings() {
@@ -439,6 +464,13 @@ app.whenReady().then(() => {
 	})
 	engine.on('change', (why) => {
 		if (why === 'go') markSpeakerDone()
+		if (why === 'reset' || why === 'target') {
+			// a different time was loaded: sounds between the old and new times weren't "reached"
+			lastSoundSeconds = null
+			// the automatic message at zero belongs to the last countdown; the operator's own stay
+			if (autoMessage && engine.message === autoMessage) engine.clearMessage()
+			autoMessage = ''
+		}
 		if ((why === 'reset' || why === 'jog') && engine.target == null) {
 			const d = Math.round(engine.duration / 1000)
 			if (d !== S().duration) settings.update({ duration: d })

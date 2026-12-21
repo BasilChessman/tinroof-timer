@@ -7,6 +7,6 @@ window.api.on('view', (v) => settings && display.update(v, settings))
 // Escape brings up the user interface
 window.addEventListener('keydown', (e) => {
 	if (e.key === 'Escape') window.api.focusControl()
-	if (e.key === ' ') window.api.cmd('toggle')
+	if (e.key === ' ' && !e.repeat) window.api.cmd('toggle')
 })
 document.addEventListener('dblclick', () => window.api.focusControl())

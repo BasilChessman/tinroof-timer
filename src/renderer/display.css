@@ -1,6 +1,7 @@
 /* Shared output display styles */
 .sd-root {
 	position: relative;
+	container-type: size; /* cqh/cqw below = % of the display, also in the small preview */
 	overflow: hidden;
 	background: #000;
 	color: #fff;
@@ -22,35 +23,33 @@
 	align-items: center;
 	padding: 0 3%;
 	color: #d8d8d8;
-	font-size: min(6vh, 5vw);
 	font-variant-numeric: tabular-nums;
 	container-type: size;
 }
 .sd-topbar > div { font-size: 70cqh; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sd-top-end { text-align: right; }
 .sd-speaker {
-	flex: 0 0 11%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+	flex: 0 0 11cqh;
+	line-height: 11cqh;
+	text-align: center; /* not flex: text-overflow only works on a block */
 	padding: 0 4%;
 	color: #fff;
 	font-weight: 700;
-	font-size: min(7vh, 5vw);
+	font-size: min(7cqh, 5cqw);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 .sd-next {
-	flex: 0 0 7%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+	flex: 0 0 7cqh;
+	line-height: 7cqh;
+	text-align: center;
+	padding: 0 4%;
 	color: #b8bec9;
-	font-size: min(5vh, 4vw);
-	container-type: size;
+	font-size: min(5cqh, 4cqw);
 	white-space: nowrap;
 	overflow: hidden;
+	text-overflow: ellipsis;
 }
 .sd-main {
 	flex: 1 1 auto;

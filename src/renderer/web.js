@@ -1,5 +1,5 @@
 'use strict'
-// Web view: live display over Server-Sent Events. Add ?controls=1 for basic remote buttons.
+// Web view: live display over Server-Sent Events.
 const root = document.getElementById('root')
 const status = document.getElementById('status')
 const display = SpeakerDisplay.create(root)

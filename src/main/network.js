@@ -53,18 +53,39 @@ class NetworkServices {
 		this.startUdp()
 		if (s.ssdp) this.startSsdp(s.webPort)
 		this.tickTimer = setInterval(() => this.tick(), 100)
+		// The UDP and SSDP sockets are tied to the network interfaces. Follow changes (cable plugged
+		// in, Wi-Fi joined, or launched at login before the network was up).
+		this.ifaceKey = this.interfaceKey()
+		this.ifaceTimer = setInterval(() => this.checkInterfaces(), 5000)
+	}
+
+	interfaceKey() {
+		return ipv4Interfaces().map((i) => `${i.name}=${i.address}`).sort().join()
+	}
+
+	checkInterfaces() {
+		const key = this.interfaceKey()
+		if (key === this.ifaceKey) return
+		this.ifaceKey = key
+		this.stopUdp()
+		this.startUdp()
+		const s = this.getSettings()
+		if (s.ssdp) {
+			this.stopSsdp()
+			this.startSsdp(s.webPort)
+		}
 	}
 
 	stop() {
 		clearInterval(this.tickTimer)
+		clearInterval(this.ifaceTimer)
 		for (const c of this.clients) c.socket.destroy()
 		this.clients.clear()
 		for (const r of this.sseClients) r.end()
 		this.sseClients.clear()
 		this.tcpServer?.close()
 		this.httpServer?.close()
-		for (const u of this.udpSockets) u.close()
-		this.udpSockets = []
+		this.stopUdp()
 		this.stopSsdp()
 	}
 
@@ -75,13 +96,15 @@ class NetworkServices {
 
 	info() {
 		const s = this.getSettings()
+		const status = { ...this.status }
+		if (!s.udpBroadcast) status.udp = 'off'
 		return {
 			addresses: ipv4Interfaces().map((i) => i.address),
 			tcpPort: s.tcpPort,
 			webPort: s.webPort,
 			tcpClients: this.clients.size,
 			webClients: this.sseClients.size,
-			status: { ...this.status },
+			status,
 		}
 	}
 
@@ -161,7 +184,7 @@ class NetworkServices {
 	/** Run a command from the HTTP API (stateless session). */
 	httpCommand(text) {
 		const session = { updates: false }
-		return handleCommand(text, session, this.ctx()).reply ?? 'OK'
+		return handleCommand(text, session, this.ctx()).reply ?? 'ERROR'
 	}
 
 	// ---------------------------------------------------------------- tick
@@ -209,6 +232,11 @@ class NetworkServices {
 		this.status.udp = `broadcasting on ${binds.length} interface(s)`
 	}
 
+	stopUdp() {
+		for (const u of this.udpSockets) u.close()
+		this.udpSockets = []
+	}
+
 	broadcastUdp(view) {
 		const s = this.getSettings()
 		if (!this.udpSockets.length) return
@@ -236,12 +264,17 @@ class NetworkServices {
 	}
 
 	handleHttp(req, res) {
-		const url = new URL(req.url, 'http://x')
-		const p = url.pathname
 		const send = (code, type, body, extra = {}) => {
 			res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', ...extra })
 			res.end(body)
 		}
+		let url
+		try {
+			url = new URL(req.url, 'http://x')
+		} catch {
+			return send(400, 'text/plain', 'Bad request') // e.g. "GET //"
+		}
+		const p = url.pathname
 		try {
 			if (p === '/' || p === '/index.html') {
 				return send(200, 'text/html; charset=utf-8', fs.readFileSync(path.join(RENDERER_DIR, 'web.html')))
@@ -253,7 +286,7 @@ class NetworkServices {
 			if (p === '/timer.txt') {
 				// HTML fragment for other software: <span style="color:#RRGGBB;">text</span>
 				const v = this.getView()
-				let text = v.timerText
+				let text = v.stageText // follows the display, including hold at zero
 				let color = v.color
 				if (v.mode === 'CLOCK') {
 					text = v.clockText
@@ -357,8 +390,10 @@ class NetworkServices {
 				sock.send(resp, rinfo.port, rinfo.address)
 			}
 		})
-		const notify = () => {
+		const notify = async () => {
 			for (const i of ipv4Interfaces()) {
+				// send() goes out later, on whichever interface is set by then: finish one before the next
+				const sends = []
 				for (const t of types) {
 					const m =
 						`NOTIFY * HTTP/1.1\r\nHOST: ${MCAST}:1900\r\nCACHE-CONTROL: max-age=1800\r\nLOCATION: ${location(i.address)}\r\n` +
@@ -366,9 +401,10 @@ class NetworkServices {
 						`USN: ${t === usn ? usn : `${usn}::${t}`}\r\n\r\n`
 					try {
 						sock.setMulticastInterface(i.address)
-						sock.send(m, 1900, MCAST)
+						sends.push(new Promise((done) => sock.send(m, 1900, MCAST, done)))
 					} catch {}
 				}
+				await Promise.all(sends)
 			}
 		}
 		sock.bind(1900, () => {

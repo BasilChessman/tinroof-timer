@@ -3,6 +3,7 @@
 // Speaker: { id, name, type: 'duration' | 'until', seconds, until: 'HH:MM[:SS]' }
 
 const crypto = require('node:crypto')
+const { parseTimeOfDay, pad2 } = require('./timer')
 
 const MAX_SPEAKERS = 200
 
@@ -24,8 +25,7 @@ function parseSpeakerTime(text) {
 	const t = String(text ?? '').trim()
 	const until = /^(?:@|until\s+)(.+)$/i.exec(t)
 	if (until) {
-		const m = /^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([ap]\.?m\.?)?$/i.exec(until[1].trim())
-		if (!m) return null
+		if (parseTimeOfDay(until[1]) == null) return null
 		return { type: 'until', seconds: 0, until: until[1].trim() }
 	}
 	if (/^\d+(\.\d+)?$/.test(t)) return { type: 'duration', seconds: Math.round(parseFloat(t) * 60), until: '' }
@@ -36,6 +36,16 @@ function parseSpeakerTime(text) {
 	return { type: 'duration', seconds: secs, until: '' }
 }
 
+/** End time as 24 h "HH:MM" or "HH:MM:SS" (what the editor's time field needs), or '' if invalid. */
+function normalizeUntil(text) {
+	// a fixed winter noon, so a daylight-saving change can't shift the result
+	const t = parseTimeOfDay(text, new Date(2026, 0, 15, 12).getTime())
+	if (t == null) return ''
+	const d = new Date(t)
+	const s = d.getSeconds()
+	return `${pad2(d.getHours())}:${pad2(d.getMinutes())}${s ? ':' + pad2(s) : ''}`
+}
+
 function normalize(sp) {
 	const type = sp?.type === 'until' ? 'until' : 'duration'
 	return {
@@ -43,7 +53,7 @@ function normalize(sp) {
 		name: String(sp?.name ?? '').trim().slice(0, 60) || 'Speaker',
 		type,
 		seconds: Math.max(0, Math.min(359999, Math.round(Number(sp?.seconds) || 0))),
-		until: type === 'until' ? String(sp?.until ?? '').trim() : '',
+		until: type === 'until' ? normalizeUntil(sp?.until) : '',
 	}
 }
 

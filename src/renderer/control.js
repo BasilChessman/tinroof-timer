@@ -128,7 +128,7 @@ function renderPresets() {
 	settings.presets.forEach((p, i) => {
 		const b = document.createElement('button')
 		b.className = 'btn preset'
-		b.title = `Preset ${i + 1} (key ${i + 1}) — ${isMac ? '⌘' : 'Ctrl'}-click to save the Set time value`
+		b.title = `Preset ${i + 1} (key ${i + 1}) — ${isMac ? '⌘' : 'Ctrl'}-click or Shift+${i + 1} to save the Set time value`
 		b.innerHTML = `<span class="num">${i + 1}</span><span class="t"></span><span class="l"></span>`
 		b.querySelector('.t').textContent = fmtShort(p.seconds)
 		b.querySelector('.l').textContent = p.label || ' '
@@ -261,7 +261,7 @@ api.on('view', (v) => {
 	view = v
 	if (settings) preview.update(v, settings)
 	// In overtime the box shows how far over the timer is, rather than a negative remaining time.
-	$('stRemainingLabel').textContent = v.overtime ? 'Over by' : 'Remaining'
+	$('stRemainingLabel').textContent = v.stopwatch ? 'Stopwatch' : v.overtime ? 'Over by' : 'Remaining'
 	$('stRemaining').textContent = (v.overtime ? '+' : '') + v.time
 	$('stRemaining').style.color = v.color
 	$('stElapsed').textContent = v.elapsed
@@ -305,19 +305,27 @@ api.on('play-sound', async (snd) => {
 // ---------------------------------------------------------------- keyboard
 document.addEventListener('keydown', (e) => {
 	if (typingInField(e) || document.querySelector('dialog[open]')) return
-	const mod = e.ctrlKey || e.metaKey
+	// Ctrl/⌘ combinations belong to the menu (⌘1–4 display mode, ⌘R reload, ⌘M minimize, zoom)
+	if (e.ctrlKey || e.metaKey || e.altKey) return
+	if (e.key === '+' || e.key === '=') return api.cmd('jog', 60)
+	if (e.key === '-' || e.key === '_') return api.cmd('jog', -60)
+	if (e.repeat) {
+		// a held key only repeats the jog, it doesn't flip go/pause or run through the speakers
+		if (e.key === ' ') e.preventDefault()
+		return
+	}
+	const digit = e.shiftKey && /^Digit([1-9])$/.exec(e.code)?.[1]
 	if (e.key === ' ') {
 		e.preventDefault()
 		api.cmd('toggle')
 	} else if (e.key === 'r' || e.key === 'R') api.cmd('reset')
-	else if (/^[1-9]$/.test(e.key)) clickPreset(+e.key, mod, $('presets').children[+e.key - 1])
-	else if (!mod && (e.key === 'n' || e.key === 'N')) api.cmd('speaker', 'NEXT', !e.shiftKey)
-	else if (!mod && (e.key === 'p' || e.key === 'P')) api.cmd('speaker', 'PREV', !e.shiftKey)
-	else if (e.key === '+' || e.key === '=') api.cmd('jog', 60)
-	else if (e.key === '-' || e.key === '_') api.cmd('jog', -60)
-	else if (!mod && (e.key === 't' || e.key === 'T')) api.cmd('mode', 'TIMER')
-	else if (!mod && (e.key === 'c' || e.key === 'C')) api.cmd('mode', 'CLOCK')
-	else if (!mod && (e.key === 'b' || e.key === 'B')) api.cmd('mode', 'BLACK')
+	else if (/^[1-9]$/.test(e.key)) clickPreset(+e.key, false)
+	else if (digit) clickPreset(+digit, true, $('presets').children[digit - 1])
+	else if (e.key === 'n' || e.key === 'N') api.cmd('speaker', 'NEXT', !e.shiftKey)
+	else if (e.key === 'p' || e.key === 'P') api.cmd('speaker', 'PREV', !e.shiftKey)
+	else if (e.key === 't' || e.key === 'T') api.cmd('mode', 'TIMER')
+	else if (e.key === 'c' || e.key === 'C') api.cmd('mode', 'CLOCK')
+	else if (e.key === 'b' || e.key === 'B') api.cmd('mode', 'BLACK')
 	else if (e.key === 'm' || e.key === 'M') {
 		e.preventDefault()
 		msgText.focus()
@@ -340,13 +348,16 @@ async function openSettings(tab) {
 	const sel = $('selDisplay')
 	sel.innerHTML = '<option value="auto">Automatic (first non-primary display)</option>' + displays.map((d) => `<option value="${d.id}"></option>`).join('')
 	displays.forEach((d, i) => (sel.options[i + 1].textContent = d.label))
+	const chosen = String(settings.outputDisplay)
+	if (![...sel.options].some((o) => o.value === chosen)) sel.add(new Option(chosen === 'none' ? 'None' : 'Chosen display (not connected)', chosen))
 	fillSettingsForm()
 	refreshNet()
 	if (!dlg.open) dlg.showModal()
 }
 
-function fillSettingsForm() {
+function fillSettingFields(skip = null) {
 	dlg.querySelectorAll('[data-k]').forEach((input) => {
+		if (input === skip) return
 		const k = input.dataset.k
 		const v = settings[k]
 		if (input.type === 'checkbox') input.checked = !!v
@@ -354,6 +365,9 @@ function fillSettingsForm() {
 		else input.value = v ?? ''
 	})
 	$('brightVal').textContent = settings.brightness + '%'
+}
+function fillSettingsForm() {
+	fillSettingFields()
 	renderPresetEdit()
 	renderSpeakerEdit()
 	$('quickEdit').value = (settings.quickMessages || []).join('\n')
@@ -373,7 +387,7 @@ dlg.querySelectorAll('[data-k]').forEach((input) => {
 			if (v == null || v < 0) return (input.value = fmtMMSS(settings[k]))
 		} else v = input.value
 		if (k === 'brightness') $('brightVal').textContent = v + '%'
-		if ((k === 'tcpPort' || k === 'webPort') && !(v >= 1 && v <= 65535)) return (input.value = settings[k])
+		if ((k === 'tcpPort' || k === 'webPort') && !(Number.isInteger(v) && v >= 1 && v <= 65535)) return (input.value = settings[k])
 		api.setSettings({ [k]: v })
 	})
 })
@@ -390,12 +404,12 @@ function renderPresetEdit() {
 		label.value = p.label || ''
 		const time = document.createElement('input')
 		time.value = fmtHMS(p.seconds)
-		time.title = 'hh:mm:ss'
+		time.title = 'h:mm:ss, m:ss, or minutes'
 		const save = () => {
 			const presets = structuredClone(settings.presets)
 			presets[i].label = label.value.slice(0, 24)
-			const m = /^(\d{1,2}):(\d{1,2}):(\d{1,2})$/.exec(time.value.trim()) || /^()(\d{1,2}):(\d{1,2})$/.exec(time.value.trim())
-			if (m) presets[i].seconds = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3]
+			const secs = parseHMS(time.value)
+			if (secs != null) presets[i].seconds = Math.min(359999, secs)
 			time.value = fmtHMS(presets[i].seconds)
 			api.setSettings({ presets })
 		}
@@ -455,7 +469,7 @@ function renderSounds() {
 		vol.onchange = () => save({ volume: +vol.value })
 		at.onchange = () => {
 			const v = parseMMSS(at.value)
-			if (v == null) return (at.value = fmtMMSS(snd.seconds))
+			if (v == null) return (at.value = fmtMMSS(settings.sounds[i].seconds))
 			save({ seconds: v })
 		}
 		file.onclick = async () => {
@@ -604,14 +618,14 @@ function updateLiveLogRow() {
 	// a run is in progress once the timer has been started and not yet reset
 	const running = view.state !== 'STOPPED' && view.elapsedSeconds > 0
 	row.hidden = !running
+	$('logEmpty').hidden = running || runLog.length > 0
 	if (!running) return
 	row.innerHTML = ''
 	logCell(row, view.speakerName || (view.stopwatch ? 'Stopwatch' : 'Timer'))
 	logCell(row, '')
-	logCell(row, view.stopwatch ? '—' : fmtShort(view.elapsedSeconds + view.seconds))
+	logCell(row, view.stopwatch ? '—' : fmtShort(Math.max(0, view.elapsedSeconds + view.seconds)))
 	logCell(row, fmtShort(view.elapsedSeconds))
 	logCell(row, view.overtime ? '+' + fmtShort(-view.seconds) : '—', view.overtime ? 'over' : 'muted')
-	$('logEmpty').hidden = true
 }
 api.on('runlog', renderRunLog)
 api.getRunLog().then(renderRunLog)
@@ -760,16 +774,20 @@ function applySettings(s) {
 		JSON.stringify([settings.speakers, settings.speakersDone, settings.currentSpeaker]) !== JSON.stringify([s.speakers, s.speakersDone, s.currentSpeaker])
 	// only rebuild the editor when rows were added/removed/reordered (not while typing in a field)
 	const speakerRowsChanged = !settings || settings.speakers.map((x) => x.id).join() !== s.speakers.map((x) => x.id).join()
+	const soundRowsChanged = !settings || settings.sounds.map((x) => x.file).join('\n') !== s.sounds.map((x) => x.file).join('\n')
 	settings = s
+	// Rebuilding a list while a field in it has the focus would throw away what's being typed
+	const typingIn = (id) => document.activeElement?.tagName === 'INPUT' && $(id).contains(document.activeElement)
+	if (dlg.open) fillSettingFields(document.activeElement)
 	if (presetsChanged) {
 		renderPresets()
-		if (dlg.open) renderPresetEdit()
+		if (dlg.open && !typingIn('presetEdit')) renderPresetEdit()
 	}
 	if (quickChanged) {
 		renderQuick()
 		if (dlg.open && document.activeElement !== $('savedEdit')) $('savedEdit').value = (s.savedMessages || []).join('\n')
 	}
-	if (soundsChanged && dlg.open) renderSounds()
+	if (soundsChanged && dlg.open && (soundRowsChanged || !typingIn('soundList'))) renderSounds()
 	if (speakersChanged) renderSpeakers()
 	if (speakerRowsChanged && dlg.open) renderSpeakerEdit()
 	$('btnOutput').textContent = s.hideDisplay ? 'Show output' : 'Hide output'

@@ -105,7 +105,8 @@ class TimerEngine extends EventEmitter {
 				this._finish()
 				return 0
 			}
-			return r
+			// loaded but not running: wait at zero, a timer that isn't running can't be in overtime
+			return this.state === STATES.STOPPED ? Math.max(0, r) : r
 		}
 		if (this.state === STATES.PLAYING) {
 			const r = this.remainingAtAnchor - (this.now() - this.anchor)
@@ -137,6 +138,8 @@ class TimerEngine extends EventEmitter {
 	endTime() {
 		if (this.target != null) return this.target
 		if (this.stopwatch || this.state === STATES.STOPPED) return null
+		// from the anchor, not now(), so it doesn't wobble by a millisecond while running
+		if (this.state === STATES.PLAYING) return this.anchor + this.remainingAtAnchor
 		return this.now() + this.remainingMs()
 	}
 
@@ -185,7 +188,8 @@ class TimerEngine extends EventEmitter {
 
 	go() {
 		if (this.state === STATES.PLAYING) return false
-		if (this.target != null && this.finished) return false // end time already reached
+		// end time already reached (with stop at zero there is nothing left to run)
+		if (this.target != null && (this.finished || (this.stopAtZero && this.state === STATES.STOPPED && this.target <= this.now()))) return false
 		if (this.state === STATES.STOPPED && this.finished) {
 			// Starting again after stop-at-zero restarts with last duration
 			this.remainingAtAnchor = this.duration
@@ -233,7 +237,7 @@ class TimerEngine extends EventEmitter {
 		this.finished = false
 		if (this.target != null) {
 			this.duration = Math.max(0, this.target - this.now())
-			this.remainingAtAnchor = this.target - this.now()
+			this.remainingAtAnchor = this.duration
 		} else this.remainingAtAnchor = this.duration
 		this.emit('change', 'reset')
 		return true
@@ -266,6 +270,13 @@ class TimerEngine extends EventEmitter {
 		return this.setTarget(epochMs) && this.go()
 	}
 
+	/** Rename the current label (e.g. the live speaker was renamed), including in the run in progress. */
+	renameLabel(text) {
+		this.label = String(text ?? '').slice(0, 60)
+		if (this.run && this.run.tag === this.tag) this.run.label = this.label
+		this.emit('change', 'label')
+	}
+
 	setLabel(text, tag = '') {
 		this.label = String(text ?? '').slice(0, 60)
 		this.tag = String(tag ?? '')
@@ -292,7 +303,8 @@ class TimerEngine extends EventEmitter {
 		}
 		if (next <= 0 || next > MAX_MS) return false
 		if (this.target != null) {
-			// time-of-day mode: jog moves the end time
+			// time-of-day mode: jog moves the end time (from now, if it has already gone by)
+			if (this.state === STATES.STOPPED) this.target = Math.max(this.target, this.now())
 			this.target += deltaMs
 			this.duration = Math.max(0, this.duration + deltaMs)
 			if (this.state !== STATES.PLAYING) this.remainingAtAnchor = next

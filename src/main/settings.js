@@ -1,6 +1,7 @@
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
+const { normalizeList } = require('./speakers')
 
 const SETTINGS_VERSION = 1
 
@@ -62,6 +63,14 @@ const DEFAULTS = Object.freeze({
 	alwaysOnTopControl: false,
 })
 
+/** Numbers that would break the network services if out of range: fall back to a valid value. */
+function checkNumbers(data, fallback) {
+	for (const k of ['tcpPort', 'webPort']) {
+		if (k in data && !(Number.isInteger(data[k]) && data[k] >= 1 && data[k] <= 65535)) data[k] = fallback[k]
+	}
+	if ('udpId' in data) data.udpId = Math.max(0, Math.min(15, Math.round(Number(data.udpId)) || 0))
+}
+
 class Settings {
 	constructor(dir) {
 		this.file = path.join(dir, 'settings.json')
@@ -77,6 +86,8 @@ class Settings {
 				if (!('atZero' in raw)) this.data.atZero = raw.stopAtZero ? 'stop' : 'count'
 				delete this.data.stopAtZero
 				delete this.data.hiveBroadcast // Hive output removed in 1.4.1
+				checkNumbers(this.data, DEFAULTS)
+				this.data.speakers = normalizeList(this.data.speakers)
 				if (!Array.isArray(this.data.presets) || this.data.presets.length !== 9) this.data.presets = defaultPresets()
 			}
 		} catch {
@@ -97,6 +108,7 @@ class Settings {
 	update(patch) {
 		const clean = {}
 		for (const [k, v] of Object.entries(patch || {})) if (k in DEFAULTS) clean[k] = v
+		checkNumbers(clean, this.data)
 		Object.assign(this.data, clean)
 		this.save()
 		return clean
