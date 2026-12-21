@@ -29,6 +29,7 @@ let outputKey = '' // identifies the current output placement so we only rebuild
 let lastSoundSeconds = null
 let autoMessage = '' // the message shown by "Message at zero", until the timer is reset
 let quitting = false
+let paceTick = null
 
 const S = () => settings.data
 const view = () => buildView(engine.snapshot(), S(), new Date(), speakerInfo())
@@ -156,12 +157,12 @@ function openGuide() {
 		return
 	}
 	guideWin = new BrowserWindow({
-		width: 1040,
-		height: 780,
+		width: 1200,
+		height: 820,
 		minWidth: 480,
 		minHeight: 400,
 		title: 'TinRoof Timer User Guide',
-		backgroundColor: '#14161a',
+		backgroundColor: '#ffffff',
 		alwaysOnTop: !!S().alwaysOnTopControl, // or it would open behind the control window
 		autoHideMenuBar: true,
 		webPreferences: { contextIsolation: true, nodeIntegration: false },
@@ -194,6 +195,13 @@ function pushView() {
 	const v = view()
 	for (const w of windows()) w.webContents.send('view', v)
 	checkSounds(v)
+	// Off real time the seconds no longer line up with the 100 ms updates, which would make the
+	// ticks uneven. Add an update right when the next second is due, so they stay regular.
+	clearTimeout(paceTick)
+	if (v.pace > 0 && v.state === 'PLAYING' && v.remainingMs > 0) {
+		const due = (v.remainingMs % 1000 || 1000) / (1 + v.pace / 100)
+		if (due < 100) paceTick = setTimeout(pushView, due + 1)
+	}
 }
 
 function checkSounds(v) {
@@ -276,6 +284,7 @@ const actions = {
 	reset: (secs) => engine.reset(secs == null ? undefined : secs * 1000),
 	start: (secs) => engine.start(secs * 1000),
 	jog: (secs) => engine.jog(secs * 1000),
+	stepPace: (delta) => engine.stepPace(delta),
 	mode: (m) => engine.setMode(m),
 	message: (text) => engine.setMessage(text),
 	clearMessage: () => engine.clearMessage(),

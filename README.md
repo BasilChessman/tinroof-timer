@@ -8,10 +8,10 @@ A countdown timer for show operators that runs on Windows and macOS. It comes wi
 
 | Platform | File |
 |---|---|
-| Windows installer (recommended) | [TinRoof-Timer-Setup-1.5.4.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/TinRoof-Timer-Setup-1.5.4.exe) |
-| Windows portable (no install) | [TinRoof-Timer-1.5.4-Portable.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/TinRoof-Timer-1.5.4-Portable.exe) |
-| macOS (Apple Silicon and Intel) | [TinRoof-Timer-1.5.4-macOS-Universal.dmg](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/TinRoof-Timer-1.5.4-macOS-Universal.dmg) |
-| Bitfocus Companion module (optional) | [tinroof-timer-companion-module-1.5.4.tgz](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/tinroof-timer-companion-module-1.5.4.tgz) |
+| Windows installer (recommended) | [TinRoof-Timer-Setup-1.6.0.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.6.0/TinRoof-Timer-Setup-1.6.0.exe) |
+| Windows portable (no install) | [TinRoof-Timer-1.6.0-Portable.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.6.0/TinRoof-Timer-1.6.0-Portable.exe) |
+| macOS (Apple Silicon and Intel) | [TinRoof-Timer-1.6.0-macOS-Universal.dmg](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.6.0/TinRoof-Timer-1.6.0-macOS-Universal.dmg) |
+| Bitfocus Companion module (optional) | [tinroof-timer-companion-module-1.6.0.tgz](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.6.0/tinroof-timer-companion-module-1.6.0.tgz) |
 
 The builds aren't code-signed yet. On Windows, click **More info → Run anyway** the first time. On a Mac, right-click the app and choose **Open**. The [release notes](https://github.com/BasilChessman/tinroof-timer/releases/latest) explain which file to pick.
 
@@ -25,6 +25,7 @@ The builds aren't code-signed yet. On Windows, click **More info → Run anyway*
 - Current and next speaker shown on the output
 - **Run log**: how long each timer actually ran and how far over it went, shown per speaker and exportable as CSV
 - Elapsed time and expected end time
+- **Pace**: run the countdown slightly fast to win back time, in 1% steps up to 15%; it goes back to normal for the next speaker, and the run log keeps real times
 - Messages (90 characters) that flash on arrival, re-flash, quick-message buttons, your own saved messages, and an automatic message when the countdown reaches zero
 - Display modes Timer / Clock / Black / Test pattern
 - Full-screen output on a chosen display, any resolution or portrait (automatic = first non-primary display)
@@ -71,6 +72,7 @@ Send one command per line, ending with `\r`, `\n` or `\r\n`. Commands aren't cas
 | `START <time>` | Load a time and start it |
 | `JOG <minutes>`, `JOGSEC <seconds>` | Add or remove time (−60 to 60 minutes, or up to ±3600 seconds); IGNORED if the result would be 0 or less |
 | `PRESET <1-9>` | Load a time preset |
+| `PACE <0-15>`, `PACE UP`, `PACE DOWN` | Run the countdown that many percent faster than real time (`0` is normal), or change it by 1%. IGNORED for a stopwatch or a time-of-day countdown. |
 | `TARGET <hh:mm[:ss]>` / `TARGETSTART <hh:mm[:ss]>` | Count down to a time of day (24 h, or with am/pm); the first only loads it, the second also starts it |
 | `SPEAKER <n\|NEXT\|PREV>` / `CUE <n\|NEXT\|PREV>` | Start a speaker, or load it without starting |
 | `DISPLAY TIMER\|CLOCK\|BLACK\|TEST` | Display mode |
@@ -81,7 +83,7 @@ Send one command per line, ending with `\r`, `\n` or `\r\n`. Commands aren't cas
 
 With `UPDATES ON`, the timer also sends these lines (replies to commands keep coming as normal):
 
-- `STATE {json}`: sent when anything changes, at most about once a second while running. Fields: `state`, `mode`, `time` (hh:mm:ss), `overtime`, `seconds` (negative in overtime), `elapsed`, `duration`, `end` (expected end time of day), `warn` (`GREEN`, `AMBER`, `RED` or `OVER`), `progress` (0–100), `stopwatch`, `message`, `target` (end time when counting to a time of day), `speaker`, `speakerNumber`, `nextSpeaker`, `nextSpeakerNumber`.
+- `STATE {json}`: sent when anything changes, at most about once a second while running. Fields: `state`, `mode`, `time` (hh:mm:ss), `overtime`, `seconds` (negative in overtime), `elapsed`, `duration`, `end` (expected end time of day), `warn` (`GREEN`, `AMBER`, `RED` or `OVER`), `progress` (0–100), `stopwatch`, `pace` (percent faster than real time), `message`, `target` (end time when counting to a time of day), `speaker`, `speakerNumber`, `nextSpeaker`, `nextSpeakerNumber`.
 - `SPEAKERS [json]`: the speaker list, sent when it changes: `[{ "n": 1, "name": "…", "time": "00:10:00" or "@10:30", "done": false }]`.
 
 The same commands work over HTTP: `/api/command?cmd=GO`, and `/api/state` returns the full state as JSON.

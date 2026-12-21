@@ -52,6 +52,7 @@ function typingInField(e) {
 $('btnGo').onclick = () => api.cmd('toggle')
 $('btnReset').onclick = () => api.cmd('reset')
 document.querySelectorAll('[data-jog]').forEach((b) => (b.onclick = () => api.cmd('jog', +b.dataset.jog)))
+document.querySelectorAll('[data-pace-step]').forEach((b) => (b.onclick = () => api.cmd('stepPace', +b.dataset.paceStep)))
 // ---- set time: Duration or Until time of day
 let entryMode = 'duration'
 function setEntryMode(m) {
@@ -271,6 +272,7 @@ api.on('view', (v) => {
 	const label = v.overtime && v.state === 'PLAYING' ? 'OVERTIME' : v.state
 	pill.textContent = v.stopwatch ? `${label} · STOPWATCH` : v.target ? `${label} · UNTIL ${v.targetText}` : label
 	pill.className = 'state-pill ' + (v.overtime ? 'OVER' : v.state)
+	renderPace(v)
 	const go = $('btnGo')
 	const playing = v.state === 'PLAYING'
 	go.textContent = playing ? '❚❚ PAUSE' : v.state === 'PAUSED' ? '▶ RESUME' : '▶ GO'
@@ -284,6 +286,22 @@ api.on('view', (v) => {
 	markSpeakers()
 	updateLiveLogRow()
 })
+
+// Pace: the countdown runs a few percent fast so the speaker finishes early
+function renderPace(v) {
+	document.querySelectorAll('[data-pace-step]').forEach((b) => (b.disabled = !v.canPace || (+b.dataset.paceStep < 0 ? v.pace <= 0 : v.pace >= 15)))
+	$('paceNow').textContent = `${v.pace}%`
+	$('pace').classList.toggle('on', v.pace > 0)
+	let text = 'Real time'
+	if (!v.canPace) text = v.stopwatch ? 'Not for a stopwatch' : 'Not with a set end time'
+	else if (v.overtime || v.finished) text = v.shavedSeconds ? `Saved ${fmtShort(v.shavedSeconds)}` : 'Real time'
+	else if (v.shavedAtZeroSeconds) text = `Saves ${fmtShort(v.shavedAtZeroSeconds)} by zero` + (v.shavedSeconds ? ` · ${fmtShort(v.shavedSeconds)} so far` : '')
+	$('paceInfo').textContent = text
+	// a clock or an end time next to the countdown would show the speaker what's going on
+	const s = settings || {}
+	const seen = [s.showClockWithTimer && 'clock', s.showEndTime && 'end time'].filter(Boolean).join(' and ')
+	$('paceWarn').textContent = v.pace > 0 && seen ? `Speaker can see the ${seen}` : ''
+}
 
 // ---------------------------------------------------------------- sounds
 const audioPool = new Map()
@@ -623,9 +641,12 @@ function updateLiveLogRow() {
 	row.innerHTML = ''
 	logCell(row, view.speakerName || (view.stopwatch ? 'Stopwatch' : 'Timer'))
 	logCell(row, '')
-	logCell(row, view.stopwatch ? '—' : fmtShort(Math.max(0, view.elapsedSeconds + view.seconds)))
+	const planned = Math.max(0, view.elapsedSeconds + view.seconds + view.shavedSeconds)
+	const over = view.shavedSeconds ? view.elapsedSeconds - planned : -view.seconds // in real time, like the saved log
+	logCell(row, view.stopwatch ? '—' : fmtShort(planned))
 	logCell(row, fmtShort(view.elapsedSeconds))
-	logCell(row, view.overtime ? '+' + fmtShort(-view.seconds) : '—', view.overtime ? 'over' : 'muted')
+	const isOver = view.overtime && over > 0
+	logCell(row, isOver ? '+' + fmtShort(over) : '—', isOver ? 'over' : 'muted')
 }
 api.on('runlog', renderRunLog)
 api.getRunLog().then(renderRunLog)

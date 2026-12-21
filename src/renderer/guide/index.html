@@ -3,264 +3,299 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'">
 <title>TinRoof Timer User Guide</title>
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <aside class="side">
-	<div class="side-title">TinRoof Timer</div>
-	<div class="side-sub">User guide</div>
-	<input id="search" type="search" placeholder="Search the guide" aria-label="Search the guide">
+	<label>Looking for something?<input id="search" type="search" placeholder="Try “overtime”"></label>
 	<nav id="toc" aria-label="Contents"></nav>
 </aside>
 
 <main>
-<div id="intro">
-	<h1>TinRoof Timer User Guide</h1>
-	<p>TinRoof Timer shows speakers how long they have left. You run it from the control window, and the speaker sees a full-screen countdown on a second display.</p>
-</div>
-<p id="noHits" class="none" hidden>Nothing in the guide matches that search.</p>
+<header id="intro" class="cover">
+	<h1>TinRoof Timer</h1>
+	<p>How to set it up, run a show with it, and get out of trouble when a speaker won't stop talking.</p>
+</header>
+<p id="noHits" hidden>Nothing in here about that. Try a shorter word.</p>
 
-<section id="quick-start">
-	<h2>Quick start</h2>
-	<ol>
-		<li><b>Connect the speaker's display</b> and set your computer to extend the desktop, not mirror it. The countdown fills the second display automatically.</li>
-		<li>In the control window, open the <b>Time &amp; Presets</b> tab and type a time under <b>Set time</b>.</li>
-		<li>Click <b>Set</b> to load the time, then press <b>GO</b> (or the <kbd>Space</kbd> bar) when the speaker begins. <b>Set &amp; Go</b> does both at once.</li>
-		<li>The countdown turns amber at 2 minutes and red at 1 minute. After zero it counts the overtime.</li>
-		<li>Press <b>RESET</b> (or <kbd>R</kbd>) to stop and reload the same time.</li>
+<section id="quick-start" class="red" data-part="Start here">
+	<div class="head"><span></span><h2>Up and running in five minutes</h2></div>
+	<p class="lead">You need this computer and a second screen the speaker can see. Everything else can wait.</p>
+	<ol class="steps">
+		<li>Plug in the speaker's screen. Set the computer to <b>extend</b> the desktop, not mirror it, and the countdown fills that screen by itself.</li>
+		<li>Open the <b>Time &amp; Presets</b> tab and type how long the talk is.</li>
+		<li>Click <b>Set</b>. The time shows on the speaker's screen but doesn't move yet.</li>
+		<li>When they start talking, hit <kbd>Space</kbd> or the big green <b>GO</b> button.</li>
+		<li>When they're done, press <kbd>R</kbd>. The clock stops and the same time is ready to go again.</li>
 	</ol>
-	<p>Running several speakers? Build a <a href="#speakers">speaker list</a> before the event, then step through it with one button.</p>
+	<p>This is what the speaker sees along the way:</p>
+	<div class="strip">
+		<div><b>10:00</b><b>2:00</b><b>1:00</b><b>-0:30</b></div>
+		<div><span>Green. Plenty of time.</span><span>Amber. Start landing it.</span><span>Red. Finish up.</span><span>Flashing. They're over, and it keeps counting.</span></div>
+	</div>
+	<p>You can <a href="#warnings">move those warning points</a> to suit the event. If you have more than one speaker, <a href="#speakers">make a list</a> and you can run the whole day with one key.</p>
 </section>
 
-<section id="control-window">
-	<h2>The control window</h2>
-	<figure>
+<section id="control-window" class="red">
+	<div class="head"><span></span><h2>A tour of the control window</h2></div>
+	<p class="lead">This is your side of the timer. Nobody else sees it.</p>
+	<figure class="app">
 		<div class="marked">
 			<img src="img/main.png" width="2360" height="1536" alt="The control window with a speaker's countdown running">
 			<b style="left:54.7%;top:12%">1</b>
-			<b style="left:16.4%;top:67.6%">2</b>
-			<b style="left:1.2%;top:76.5%">3</b>
-			<b style="left:56.5%;top:88.7%">4</b>
-			<b style="left:57.8%;top:4.5%">5</b>
-			<b style="left:70%;top:67.3%">6</b>
-			<b style="left:70%;top:80.5%">7</b>
-			<b style="left:47%;top:96.3%">8</b>
-			<b style="left:76%;top:96.3%">9</b>
+			<b style="left:17.6%;top:54.4%">2</b>
+			<b style="left:1.2%;top:70.8%">3</b>
+			<b style="left:56.5%;top:80%">4</b>
+			<b style="left:30%;top:88.5%">5</b>
+			<b style="left:57.8%;top:4.5%">6</b>
+			<b style="left:70%;top:67.3%">7</b>
+			<b style="left:70%;top:81.1%">8</b>
+			<b style="left:47%;top:97%">9</b>
+			<b style="left:76%;top:97%">10</b>
 		</div>
 	</figure>
 	<ol class="key">
-		<li><b>Preview.</b> A live copy of what the speaker sees.</li>
-		<li><b>Status.</b> Time remaining, time elapsed, when the timer will end, the time of day, and whether the timer is playing, paused or stopped.</li>
-		<li><b>GO / PAUSE and RESET.</b> The large button changes to PAUSE while running and RESUME while paused.</li>
-		<li><b>Jog.</b> Adds or removes time, even while the timer is running.</li>
-		<li><b>Tabs.</b> Your speaker list, time entry and presets, and the run log.</li>
-		<li><b>Display.</b> Chooses what the output shows: timer, clock, black or a test pattern.</li>
-		<li><b>Message.</b> Sends text to the speaker. Scroll down, or make the window taller, for the ready-made messages.</li>
-		<li><b>Network addresses</b> for remote control and the web view.</li>
-		<li><b>Hide output, Settings and About.</b></li>
+		<li><b>The speaker's screen</b>, live, so you don't have to crane your neck.</li>
+		<li><b>The numbers.</b> Time left, time used, when they'll finish, and the actual time.</li>
+		<li><b>GO and RESET.</b> GO turns into PAUSE once the clock is running.</li>
+		<li><b>Jog.</b> Give or take time without stopping the clock.</li>
+		<li><b>Pace.</b> <a href="#pace">Run the clock slightly fast</a> to win back time.</li>
+		<li><b>Three tabs:</b> your speakers, setting a time by hand, and the log of who ran over.</li>
+		<li><b>Display.</b> Swap the speaker's screen to a clock, black or a test pattern.</li>
+		<li><b>Message.</b> Say something to the speaker. Scroll down for the ready-made ones.</li>
+		<li><b>Addresses</b> you'll want for Companion or for watching in a browser.</li>
+		<li><b>Hide output</b> takes the timer off the speaker's screen. <b>Settings</b> is next to it.</li>
 	</ol>
-	<p class="tip">Closing the control window quits TinRoof Timer and closes the output.</p>
+	<aside class="tape wide"><b>Don't close this window mid-show.</b> Closing it quits the whole app, and the speaker's screen goes with it. Minimize it instead.</aside>
 </section>
 
-<section id="timing">
-	<h2>Setting and running a timer</h2>
-	<figure class="narrow">
-		<img src="img/time.png" width="970" height="720" alt="The Time and Presets tab with time entry and nine presets">
+<section id="timing" class="blue" data-part="Running the show">
+	<div class="head"><span></span><h2>Setting the time</h2></div>
+	<aside class="tape"><b>Set &amp; Go is instant.</b> It replaces whatever is on the clock, even if someone is still talking.</aside>
+	<p>Type hours, minutes and seconds, then choose. <b>Set</b> loads the time and waits for you. <b>Set &amp; Go</b> starts it on the spot. From the keyboard, that's <kbd>Enter</kbd> and <kbd>Shift</kbd> <kbd>Enter</kbd>.</p>
+	<figure class="app small">
+		<img src="img/time.png" width="970" height="738" alt="The Time and Presets tab with time entry and nine presets">
 	</figure>
-	<h3>Set a duration</h3>
-	<p>Type hours, minutes and seconds, then click <b>Set</b> to load the time or <b>Set &amp; Go</b> to start straight away. In the time fields, <kbd>Enter</kbd> does the same as Set, and <kbd>Shift</kbd> + <kbd>Enter</kbd> the same as Set &amp; Go. Either one replaces the timer that is running.</p>
 
-	<h3>Add or remove time</h3>
-	<p>The <b>Jog</b> buttons change the remaining time by 10 seconds, 1 minute or 5 minutes. A jog that would take the timer to zero or below is ignored.</p>
+	<h3>Nine times you use a lot</h3>
+	<p>Click a preset, or press its number, and that time is loaded. The old timer stops and the new one waits for GO.</p>
+	<p>To save your own, type the time at the top, then hold <kbd class="mod">Ctrl</kbd> and click the preset you want to replace. <kbd>Shift</kbd> and the number does the same thing. It's safe to do while a timer is running. You can name them under <b>Settings → Presets &amp; Messages</b>.</p>
 
-	<h3>Use presets</h3>
-	<ul>
-		<li><b>Load:</b> click a preset, or press <kbd>1</kbd>–<kbd>9</kbd>. This stops the current timer and loads the new time. Press GO to start it.</li>
-		<li><b>Save:</b> type a time under Set time, then hold <kbd class="mod">Ctrl</kbd> and click a preset, or press <kbd>Shift</kbd> and its number. Saving doesn't affect a running timer.</li>
-		<li><b>Name:</b> add labels such as “Keynote” in <b>Settings → Presets &amp; Messages</b>.</li>
-	</ul>
+	<h3>“Give them two more minutes”</h3>
+	<p>Use the <b>Jog</b> buttons, or <kbd>+</kbd> and <kbd>−</kbd> for a minute at a time. The clock keeps running. If you try to take away more time than is left, nothing happens.</p>
 
-	<h3>Count down to a time of day</h3>
-	<figure class="narrow">
-		<img src="img/until.png" width="970" height="196" alt="Set time switched to Until time of day">
+	<h3 id="pace">Winning back a minute, quietly</h3>
+	<p>Running late, and you'd rather not take time off somebody in front of a full room? <b>Pace</b> runs the countdown a little fast. The numbers never jump, so it looks like any other clock. It just gets to zero sooner.</p>
+	<figure class="app small">
+		<img src="img/pace.png" width="1308" height="110" alt="The Pace row set to 5 percent, with the time it will save">
 	</figure>
-	<p>Switch Set time to <b>Until time of day</b> and enter the time you want to finish. If that time has already passed today, the timer counts to the same time tomorrow. Because the end time is fixed, pausing only freezes the display: when you resume, it catches up with the clock. Jog moves the end time.</p>
+	<p>Press <b>+1%</b> until the note on the right shows the time you need, and <b>−1%</b> to ease off. You can do it before they start or halfway through. It goes up to 15%, and 0% is a normal clock. On a twenty-minute talk, 5% wins you just under a minute.</p>
+	<aside class="tape"><b>Hide the real clock first.</b> If the speaker's screen also shows the time of day or the end time, they can do the math. You'll see a yellow note if it does.</aside>
+	<p>Your own numbers stay honest. <b>Elapsed</b>, <b>Ends at</b> and the run log all use real time, so nobody gets marked as over because you sped them up. Once the clock passes zero it runs at normal speed.</p>
+	<p>Pace goes back to 0% when you reset, load another time or move to the next speaker. It's switched off for stopwatches and for countdowns to a time of day.</p>
 
-	<h3>Run a stopwatch</h3>
-	<p>Set the duration to 0 and press GO. The timer counts up from zero.</p>
+	<h3>“We have to be out by 10:30”</h3>
+	<figure class="app small">
+		<img src="img/until.png" width="970" height="204" alt="Set time switched to Until time of day">
+	</figure>
+	<p>Switch to <b>Until time of day</b> and type the time. The countdown works out the rest, however late you start. If 10:30 has already gone by today, it aims for tomorrow.</p>
+	<p>Pausing one of these only freezes the display. The real clock didn't stop, so when you resume, the countdown jumps to catch up.</p>
+
+	<h3>Counting up instead</h3>
+	<p>Set the time to zero and press GO. You have a stopwatch.</p>
 </section>
 
-<section id="speakers">
-	<h2>Speaker list</h2>
-	<p>The speaker list is your running order. Each entry has a name and either a duration or an end time.</p>
-	<h3>Build the list</h3>
-	<p>On the <b>Speakers</b> tab click <b>Edit list…</b>, or open <b>Settings → Speakers</b>.</p>
-	<figure>
-		<img src="img/set-speakers.png" width="1440" height="1352" alt="The speaker list editor in Settings">
+<section id="speakers" class="blue">
+	<div class="head"><span></span><h2>A list of speakers</h2></div>
+	<p class="lead">Type in the running order the night before. On the day, press <kbd>N</kbd> each time somebody new walks up.</p>
+
+	<h3>Making the list</h3>
+	<p>Click <b>Edit list…</b> on the Speakers tab.</p>
+	<figure class="app">
+		<img src="img/set-speakers.png" width="1440" height="1350" alt="The speaker list editor in Settings">
 	</figure>
-	<ul>
-		<li>Click <b>+ Add speaker</b>, then fill in the name and time. A plain number means minutes, so <code>10</code> is ten minutes. You can also type <code>7:30</code> or <code>1:05:00</code>.</li>
-		<li>Change <b>Type</b> to <b>Ends at</b> for anything that must finish at a set time, such as a break.</li>
-		<li>Use <b>▲</b> and <b>▼</b> to change the order, and <b>✕</b> to delete.</li>
-	</ul>
-	<p>To bring in a list from a spreadsheet, save it as CSV with a name and a time on each line, then click <b>Import CSV…</b>. Write end times with an @ sign:</p>
+	<p>In the time box, a plain <code>10</code> means ten minutes. <code>7:30</code> and <code>1:05:00</code> work too. For things that must end on the dot, like the coffee break here, change the type to <b>Ends at</b>.</p>
+	<p>If the schedule is already in a spreadsheet, save it as a CSV and use <b>Import CSV…</b>. It needs a name and a time on each line, with an @ in front of end times:</p>
 	<pre><code>Name,Time
 Alex Rivera,20
 Priya Shah,7:30
 Coffee break,@10:30</code></pre>
 
-	<h3>Run the list</h3>
+	<h3>On the day</h3>
+	<aside class="tape"><b>A click means go.</b> Click a name and their clock starts right away, cutting off anyone still running. Hold Shift to load them without starting.</aside>
 	<table>
-		<thead><tr><th>To</th><th>Do this</th></tr></thead>
+		<thead><tr><th>You want to</th><th>Do this</th></tr></thead>
 		<tbody>
-			<tr><td>Start a speaker</td><td>Click their name</td></tr>
-			<tr><td>Load a speaker without starting</td><td><kbd>Shift</kbd>-click their name, then press GO when they begin</td></tr>
-			<tr><td>Start the next or previous speaker</td><td>Click <b>Next</b> or <b>Prev</b>, or press <kbd>N</kbd> or <kbd>P</kbd></td></tr>
-			<tr><td>Load the next speaker without starting</td><td><kbd>Shift</kbd>-click <b>Next</b>, or press <kbd>Shift</kbd> + <kbd>N</kbd></td></tr>
-			<tr><td>Prepare for a new session</td><td>Click <b>Clear ✓</b> to remove the check marks and go back to the top of the list</td></tr>
+			<tr><td>Start the next speaker</td><td><kbd>N</kbd>, or the <b>Next</b> button</td></tr>
+			<tr><td>Load the next speaker, then wait</td><td><kbd>Shift</kbd> <kbd>N</kbd>, then <kbd>Space</kbd> when they begin</td></tr>
+			<tr><td>Go back one</td><td><kbd>P</kbd>, or <b>Prev</b></td></tr>
+			<tr><td>Jump to someone</td><td>Click their name</td></tr>
+			<tr><td>Start the list over</td><td><b>Clear ✓</b></td></tr>
 		</tbody>
 	</table>
-	<p>The current speaker is outlined in green and the next one has a dashed outline. Speakers who have started get a ✓, and once they finish you also see how long they ran.</p>
-	<p class="tip">Clicking a speaker starts them immediately, even if someone else's timer is running. Hold <kbd>Shift</kbd> if you only want to get ready.</p>
+	<p>Green outline: on now. Dashed outline: up next. A ✓ means they've started, and once they finish you'll see how long they really took.</p>
 </section>
 
-<section id="messages">
-	<h2>Messages to the speaker</h2>
-	<div class="pair">
-		<figure><img src="img/message.png" alt="The message panel with quick and saved messages"></figure>
-		<figure><img src="img/out-message.png" width="960" height="540" alt="A message shown under the countdown on the output"></figure>
+<section id="messages" class="blue">
+	<div class="head"><span></span><h2>Talking to the speaker</h2></div>
+	<p class="lead">Type it, press <kbd>Enter</kbd>, and it flashes up under the countdown.</p>
+	<div class="wall">
+		<figure class="app"><img src="img/message.png" width="970" height="530" alt="The message panel with quick and saved messages"><figcaption><b>What you type</b></figcaption></figure>
+		<figure class="screen"><img src="img/out-message.png" width="960" height="540" alt="A message shown under the countdown on the output"><figcaption><b>What they get</b></figcaption></figure>
 	</div>
-	<ul>
-		<li><b>Send:</b> type up to 90 characters and press <kbd>Enter</kbd>. The message appears under the countdown and flashes to get attention.</li>
-		<li><b>Flash:</b> flashes the message that is already on screen.</li>
-		<li><b>Clear:</b> removes it. <kbd>Esc</kbd> does the same when you aren't typing in a field.</li>
-		<li><b>Save:</b> keeps the typed message as a button below. Click its <b>×</b> to remove it.</li>
-		<li><b>Ready-made messages:</b> click one to send it. <kbd>Shift</kbd>-click copies it to the text box so you can change it first.</li>
-	</ul>
-	<p>Edit the ready-made messages in <b>Settings → Presets &amp; Messages</b>. To show a message automatically when time runs out, fill in <b>Settings → Timer → Message at zero</b>. Loading a preset or a speaker clears the message on screen.</p>
+	<aside class="tape"><b>Keep it short.</b> You get 90 characters, but the text shrinks to fit. Three words can be read from much farther away.</aside>
+	<p>If they didn't notice, press <b>Flash</b>. When they've got the point, press <b>Clear</b>.</p>
+	<p>The buttons underneath are ready to send with one click. <kbd>Shift</kbd>-click one to edit it first. <b>Save</b> adds whatever you've typed as a new button, and the little × takes it away again. The full lists are in <b>Settings → Presets &amp; Messages</b>.</p>
+	<p>You can also have a message appear on its own when the clock hits zero. Fill in <b>Message at zero</b> under <b>Settings → Timer</b>.</p>
+	<p>Loading a preset or another speaker clears the message, so nobody inherits the last person's “Please wrap up.”</p>
 </section>
 
-<section id="output">
-	<h2>What the speaker sees</h2>
-	<div class="pair">
-		<figure><img src="img/out-normal.png" width="960" height="540" alt="Green countdown with clock, end time and next speaker"><figcaption>Normal, with the clock, end time and next speaker turned on</figcaption></figure>
-		<figure><img src="img/out-amber.png" width="960" height="540" alt="Amber countdown"><figcaption>Amber warning</figcaption></figure>
-		<figure><img src="img/out-over.png" width="960" height="540" alt="Red countdown in overtime"><figcaption>Overtime</figcaption></figure>
-		<figure><img src="img/out-clock.png" width="960" height="540" alt="The time of day"><figcaption>Clock</figcaption></figure>
+<section id="run-log" class="blue">
+	<div class="head"><span></span><h2>Who ran over</h2></div>
+	<p>The <b>Run log</b> tab keeps score. Every timer you run goes in: who it was, when they started, what they were given and what they took. Pauses don't count against them.</p>
+	<figure class="app small"><img src="img/runlog.png" width="970" height="480" alt="The run log with one speaker running and one who went over"></figure>
+	<p>A line is added when the timer ends, whether you reset it, load something else, start the next speaker or quit. The log is still there next time you open the app. <b>Export CSV…</b> gives you a spreadsheet for the debrief, and <b>Clear log</b> wipes it for the next event.</p>
+</section>
+
+<section id="output" class="green" data-part="The speaker's screen">
+	<div class="head"><span></span><h2>What the speaker sees</h2></div>
+	<div class="wall">
+		<figure class="screen"><img src="img/out-normal.png" width="960" height="540" alt="Green countdown with clock, end time and next speaker"><figcaption><b>On time.</b> The clock, end time and next speaker are optional.</figcaption></figure>
+		<figure class="screen"><img src="img/out-amber.png" width="960" height="540" alt="Amber countdown"><figcaption><b>Getting close.</b> Amber from two minutes.</figcaption></figure>
+		<figure class="screen"><img src="img/out-over.png" width="960" height="540" alt="Red countdown in overtime"><figcaption><b>Over.</b> Counting up, and flashing.</figcaption></figure>
+		<figure class="screen"><img src="img/out-clock.png" width="960" height="540" alt="The time of day"><figcaption><b>Clock.</b> Good for breaks.</figcaption></figure>
 	</div>
-	<h3>Change what is shown</h3>
-	<p>Use the <b>Display</b> buttons. The timer keeps running in every mode.</p>
-	<ul>
-		<li><b>Timer</b> (<kbd>T</kbd>) shows the countdown.</li>
-		<li><b>Clock</b> (<kbd>C</kbd>) shows the time of day.</li>
-		<li><b>Black</b> (<kbd>B</kbd>) blanks the screen. Messages still appear.</li>
-		<li><b>Test</b> shows a pattern with the display's resolution, for checking color and edges.</li>
-	</ul>
-	<figure class="narrow"><img src="img/out-test.png" width="960" height="540" alt="The test pattern"></figure>
 
-	<h3>Choose the display</h3>
-	<p>By default the output fills the first display that isn't your main one. To use a different display, pick it in <b>Settings → Display → Output display</b>. If only one display is connected, the output opens as an ordinary window.</p>
-	<p><b>Hide output</b> (<kbd class="mod">Ctrl</kbd> + <kbd>D</kbd>) turns the output off and on. If the output is covering the control window, click it and press <kbd>Esc</kbd>, or double-click it.</p>
+	<h3>Switching the picture</h3>
+	<p>The <b>Display</b> buttons change what's on the screen without touching the timer. <kbd>T</kbd> is the timer, <kbd>C</kbd> the clock and <kbd>B</kbd> goes to black. Messages still show on black, which makes it a handy way to send a note and nothing else.</p>
+	<figure class="screen small"><img src="img/out-test.png" width="960" height="540" alt="The test pattern"><figcaption><b>Test</b> is for setup. If you can't see the white border on all four sides, the screen is cropping the picture.</figcaption></figure>
 
-	<h3>Adjust the look</h3>
-	<figure><img src="img/set-display.png" width="1440" height="1066" alt="Display settings"></figure>
-	<p>Turn the progress bar, clock and end time on or off, and choose the font, background and brightness. The options to show the current and next speaker's names are in <b>Settings → Speakers</b>.</p>
+	<h3>Picking the screen</h3>
+	<aside class="tape"><b>Timer covering your controls?</b> Click it and press Esc. Your window comes back.</aside>
+	<p>The timer takes the first screen that isn't your main one. If it guesses wrong, choose another under <b>Settings → Display</b>. With only one screen connected, it opens in an ordinary window.</p>
+	<p><b>Hide output</b>, or <kbd class="mod">Ctrl</kbd> <kbd>D</kbd>, takes it away and brings it back.</p>
+
+	<h3>Changing the look</h3>
+	<figure class="app"><img src="img/set-display.png" width="1440" height="1060" alt="Display settings"></figure>
+	<p>Fonts, background, brightness and the extras around the edge are all here. Turn the brightness down if the screen lights up a dark stage. The switches for speakers' names are on the <b>Speakers</b> page of Settings.</p>
 </section>
 
-<section id="warnings">
-	<h2>Warnings, overtime and sounds</h2>
-	<figure><img src="img/set-timer.png" width="1440" height="998" alt="Timer settings"></figure>
-	<h3>Warning colors</h3>
-	<p>In <b>Settings → Timer</b>, set when the countdown turns amber and red, in minutes and seconds remaining. You can change each color, or turn on white-only text to have no color warnings.</p>
+<section id="warnings" class="green">
+	<div class="head"><span></span><h2>Warnings and overtime</h2></div>
+	<p>Two minutes and one minute suit a twenty-minute talk. For a five-minute pitch you'll want them later, and for a keynote, earlier. Change both under <b>Settings → Timer</b>, along with the colors.</p>
+	<figure class="app"><img src="img/set-timer.png" width="1440" height="992" alt="Timer settings"></figure>
 
-	<h3>What happens at zero</h3>
+	<h3>When the clock hits zero</h3>
+	<p>There are three ways to handle it, and it's worth deciding before the event.</p>
 	<table>
-		<thead><tr><th>At zero</th><th>Speaker sees</th><th>You see</th></tr></thead>
+		<thead><tr><th>At zero</th><th>The speaker sees</th><th>You see</th></tr></thead>
 		<tbody>
-			<tr><td><b>Count into overtime</b></td><td>Overtime counting up in red</td><td>The overtime</td></tr>
-			<tr><td><b>Hold display at zero, keep tracking overtime</b></td><td>00:00</td><td>The overtime, which is also saved in the run log</td></tr>
-			<tr><td><b>Stop the timer</b></td><td>00:00</td><td>A stopped timer, with no overtime recorded</td></tr>
+			<tr><td><b>Count into overtime</b></td><td>How far over they are, in red</td><td>The same</td></tr>
+			<tr><td><b>Hold display at zero, keep tracking overtime</b></td><td>00:00, and it stays there</td><td>How far over they really are. It goes in the log too.</td></tr>
+			<tr><td><b>Stop the timer</b></td><td>00:00</td><td>A stopped timer. No overtime is recorded.</td></tr>
 		</tbody>
 	</table>
-	<figure><img src="img/status-over.png" width="1308" height="138" alt="The status row showing Over by and the Overtime label"><figcaption>In overtime, the control window shows how far over the speaker is.</figcaption></figure>
+	<figure class="app"><img src="img/status-over.png" width="1308" height="166" alt="The status row showing Over by and the Overtime label"><figcaption>Your side, twelve seconds into overtime.</figcaption></figure>
 
-	<h3>Sounds</h3>
-	<figure><img src="img/set-sounds.png" width="1440" height="732" alt="Sound settings with two sounds"></figure>
-	<p>In <b>Settings → Sounds</b>, click <b>+ Add sound</b>, choose an audio file, and set the remaining time at which it plays. <code>1:00</code> plays with one minute left, <code>0:00</code> at zero, and <code>-0:30</code> thirty seconds into overtime. Click <b>▶</b> to check the volume. Sounds play through the computer running TinRoof Timer.</p>
+	<h3>Playing a sound</h3>
+	<figure class="app"><img src="img/set-sounds.png" width="1440" height="726" alt="Sound settings with two sounds"></figure>
+	<p>Under <b>Settings → Sounds</b>, add an audio file and the time left when it should play. <code>1:00</code> is one minute to go, <code>0:00</code> is time up, and <code>-0:30</code> is half a minute over. Press <b>▶</b> to hear it. The sound comes out of this computer, so if the room should hear it, plug this computer into the sound system.</p>
 </section>
 
-<section id="run-log">
-	<h2>Run log</h2>
-	<p>The <b>Run log</b> tab records every timer you run: who it was for, when it started, the planned time, the actual time and any overtime. Time spent paused isn't counted.</p>
-	<figure class="narrow"><img src="img/runlog.png" width="970" height="468" alt="The run log with one speaker running and one who went over"></figure>
-	<p>A line is added when you reset, load another time, start the next speaker or quit, or when the timer stops at zero. The log is kept after you quit. Click <b>Export CSV…</b> to open it in a spreadsheet, and <b>Clear log</b> to start fresh.</p>
-</section>
+<section id="network" class="ochre" data-part="Hooking things up">
+	<div class="head"><span></span><h2>Other screens and Companion</h2></div>
+	<aside class="tape"><b>There's no password.</b> Anyone on the same network can watch the timer and control it. Keep it off the guest Wi-Fi.</aside>
+	<h3>Watch it in a browser</h3>
+	<p>Look at the bottom of the control window for the <b>Web view</b> address. Type it into any phone, tablet or laptop on the same network and you have another timer screen. Double-click the page to fill the screen.</p>
+	<p>To see it on this computer, use <b>Help → Open Web View</b>.</p>
 
-<section id="network">
-	<h2>Other screens and remote control</h2>
-	<figure><img src="img/set-network.png" alt="Network settings"></figure>
-	<h3>Show the timer in a web browser</h3>
-	<p>On any phone, tablet or computer on the same network, open the <b>Web view</b> address shown at the bottom of the control window, for example <code>http://192.168.1.50:8181/</code>. Double-click the page for full screen. To see it on this computer, choose <b>Help → Open Web View</b>.</p>
-
-	<h3>Bitfocus Companion and Stream Deck</h3>
-	<ol>
-		<li>Download the TinRoof Timer Companion module from the <a href="https://github.com/BasilChessman/tinroof-timer/releases/latest" target="_blank" rel="noreferrer">release page</a>. Pick the version that matches the app.</li>
-		<li>In Companion, open <b>Modules → Import module package</b> and choose the file.</li>
-		<li>Add a <b>TinRoof Timer</b> connection and enter the IP address shown at the bottom of the control window. The port is 61002 unless you changed it.</li>
-		<li>Drag the ready-made presets onto your buttons.</li>
+	<h3>Run it from Companion or a Stream Deck</h3>
+	<ol class="steps">
+		<li>Get the Companion module from the <a href="https://github.com/BasilChessman/tinroof-timer/releases/latest" target="_blank" rel="noreferrer">download page</a>. Take the version that matches your app.</li>
+		<li>In Companion, go to <b>Modules → Import module package</b> and pick that file.</li>
+		<li>Add a <b>TinRoof Timer</b> connection. Give it the address at the bottom of the control window, with port 61002.</li>
+		<li>Drag the ready-made buttons where you want them. There's one for each of the first 20 speakers, with their name on it.</li>
 	</ol>
 
-	<h3>Other control systems</h3>
-	<p>Send text commands such as <code>GO</code>, <code>PAUSE</code>, <code>RESET 10</code> or <code>SPEAKER NEXT</code> to TCP port 61002, one per line. The same commands work from a web address:</p>
+	<h3>Run it from something else</h3>
+	<p>Anything that can send text over TCP can drive the timer. Connect to port 61002 and send one command per line: <code>GO</code>, <code>PAUSE</code>, <code>RESET 10</code>, <code>SPEAKER NEXT</code>. A web address works as well:</p>
 	<pre><code>http://192.168.1.50:8181/api/command?cmd=GO</code></pre>
-	<p>The full command list is in the <a href="https://github.com/BasilChessman/tinroof-timer#remote-control-protocol-tcp-61002" target="_blank" rel="noreferrer">project README</a>.</p>
-	<p class="tip">There is no password. Anyone on the same network can open the web view and send commands, so use a network you trust.</p>
+	<p>All the commands are listed in the <a href="https://github.com/BasilChessman/tinroof-timer#remote-control-protocol-tcp-61002" target="_blank" rel="noreferrer">project README</a>.</p>
+	<figure class="app"><img src="img/set-network.png" width="1440" height="870" alt="Network settings"><figcaption>Change the ports under <b>Settings → Network</b> if something else is already using them.</figcaption></figure>
 </section>
 
-<section id="shortcuts">
-	<h2>Keyboard shortcuts</h2>
-	<p>These work in the control window when you aren't typing in a field.</p>
-	<table>
-		<thead><tr><th>Key</th><th>Action</th></tr></thead>
-		<tbody>
-			<tr><td><kbd>Space</kbd></td><td>Go, pause or resume</td></tr>
-			<tr><td><kbd>R</kbd></td><td>Reset</td></tr>
-			<tr><td><kbd>+</kbd> &nbsp;<kbd>−</kbd></td><td>Add or remove 1 minute</td></tr>
-			<tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Load a preset</td></tr>
-			<tr><td><kbd>Shift</kbd> + <kbd>1</kbd>–<kbd>9</kbd></td><td>Save the Set time value to a preset</td></tr>
-			<tr><td><kbd>N</kbd> &nbsp;<kbd>P</kbd></td><td>Start the next or previous speaker (add <kbd>Shift</kbd> to load without starting)</td></tr>
-			<tr><td><kbd>T</kbd> &nbsp;<kbd>C</kbd> &nbsp;<kbd>B</kbd></td><td>Show the timer, clock or black</td></tr>
-			<tr><td><kbd>M</kbd></td><td>Go to the message box</td></tr>
-			<tr><td><kbd>Esc</kbd></td><td>Clear the message on screen</td></tr>
-			<tr><td><kbd class="mod">Ctrl</kbd> + <kbd>1</kbd>–<kbd>4</kbd></td><td>Show the timer, clock, black or test pattern</td></tr>
-			<tr><td><kbd class="mod">Ctrl</kbd> + <kbd>D</kbd></td><td>Show or hide the output</td></tr>
-			<tr><td><kbd class="mod">Ctrl</kbd> + <kbd>,</kbd></td><td>Open Settings</td></tr>
-			<tr><td><kbd>F1</kbd></td><td>Open this guide</td></tr>
-		</tbody>
-	</table>
-	<p>When the output window is selected, <kbd>Space</kbd> also starts and pauses the timer, and <kbd>Esc</kbd> brings up the control window.</p>
+<section id="shortcuts" class="slate" data-part="Keep handy">
+	<div class="head"><span></span><h2>Every key that does something</h2></div>
+	<p>These work in the control window, as long as you aren't typing in a box.</p>
+	<div class="keys">
+		<div>
+			<h3>The clock</h3>
+			<dl>
+				<div><dt>Go, pause, resume</dt><dd><kbd>Space</kbd></dd></div>
+				<div><dt>Reset</dt><dd><kbd>R</kbd></dd></div>
+				<div><dt>One minute more or less</dt><dd><kbd>+</kbd> <kbd>−</kbd></dd></div>
+				<div><dt>Load a preset</dt><dd><kbd>1</kbd> to <kbd>9</kbd></dd></div>
+				<div><dt>Save a preset</dt><dd><kbd>Shift</kbd> <kbd>1</kbd> to <kbd>9</kbd></dd></div>
+			</dl>
+		</div>
+		<div>
+			<h3>Speakers and messages</h3>
+			<dl>
+				<div><dt>Start the next speaker</dt><dd><kbd>N</kbd></dd></div>
+				<div><dt>Start the previous one</dt><dd><kbd>P</kbd></dd></div>
+				<div><dt>Load without starting</dt><dd><kbd>Shift</kbd> <kbd>N</kbd> or <kbd>P</kbd></dd></div>
+				<div><dt>Type a message</dt><dd><kbd>M</kbd></dd></div>
+				<div><dt>Clear the message</dt><dd><kbd>Esc</kbd></dd></div>
+			</dl>
+		</div>
+		<div>
+			<h3>The speaker's screen</h3>
+			<dl>
+				<div><dt>Timer</dt><dd><kbd>T</kbd> or <kbd class="mod">Ctrl</kbd> <kbd>1</kbd></dd></div>
+				<div><dt>Clock</dt><dd><kbd>C</kbd> or <kbd class="mod">Ctrl</kbd> <kbd>2</kbd></dd></div>
+				<div><dt>Black</dt><dd><kbd>B</kbd> or <kbd class="mod">Ctrl</kbd> <kbd>3</kbd></dd></div>
+				<div><dt>Test pattern</dt><dd><kbd class="mod">Ctrl</kbd> <kbd>4</kbd></dd></div>
+				<div><dt>Show or hide it</dt><dd><kbd class="mod">Ctrl</kbd> <kbd>D</kbd></dd></div>
+			</dl>
+		</div>
+		<div>
+			<h3>Everything else</h3>
+			<dl>
+				<div><dt>Settings</dt><dd><kbd class="mod">Ctrl</kbd> <kbd>,</kbd></dd></div>
+				<div><dt>This guide</dt><dd><kbd>F1</kbd></dd></div>
+			</dl>
+		</div>
+	</div>
+	<p>If you've clicked on the speaker's screen, <kbd>Space</kbd> still runs the clock and <kbd>Esc</kbd> gets you back to the controls.</p>
 </section>
 
-<section id="troubleshooting">
-	<h2>Troubleshooting</h2>
-	<h3>The speaker's display shows my desktop</h3>
-	<p>Check that the button at the bottom of the control window says <b>Hide output</b>. If it says <b>Show output</b>, click it. Then check that your computer is extending the desktop, and that the right display is chosen in <b>Settings → Display</b>. <b>Output → Rebuild Output Window</b> in the menu reopens it.</p>
-	<h3>The output is covering my controls</h3>
-	<p>Click the output and press <kbd>Esc</kbd>. To avoid it happening again, choose another display in <b>Settings → Display</b>.</p>
-	<h3>Keyboard shortcuts do nothing</h3>
-	<p>The cursor is probably in a text field, or Settings is open. Close Settings and click an empty part of the control window.</p>
-	<h3>Companion or the web view can't connect</h3>
-	<ul>
-		<li>Check that both devices are on the same network and that the address matches the one in the control window.</li>
-		<li>The two dots at the bottom of the control window should be green. If one isn't, another program may be using that port. Change it in <b>Settings → Network</b>, and in Companion too.</li>
-		<li>On Windows, allow TinRoof Timer through the firewall on private networks.</li>
-	</ul>
-	<h3>A preset won't save</h3>
-	<p>Presets hold durations only. Switch Set time from <b>Until time of day</b> to <b>Duration</b> first.</p>
-	<h3>I want to start over</h3>
-	<p><b>File → Load default settings…</b> resets everything, including your speaker list, presets and saved messages. Export the speaker list first if you want to keep it. The run log isn't affected.</p>
+<section id="troubleshooting" class="slate">
+	<div class="head"><span></span><h2>When something's wrong</h2></div>
+	<details><summary>The speaker is looking at my desktop</summary>
+		<p>Look at the bottom of the control window. If the button says <b>Show output</b>, click it. If it says <b>Hide output</b>, the timer is on but it's somewhere else: check that the computer is extending the desktop, then pick the right screen under <b>Settings → Display</b>.</p>
+		<p>Still nothing? <b>Output → Rebuild Output Window</b> in the menu starts that screen fresh. The clock isn't affected.</p>
+	</details>
+	<details><summary>The timer is covering my controls</summary>
+		<p>Click it and press <kbd>Esc</kbd>. Then choose a different screen under <b>Settings → Display</b> so it doesn't happen again.</p>
+	</details>
+	<details><summary>The keyboard shortcuts stopped working</summary>
+		<p>You're probably still typing in a box, or Settings is open. Close Settings and click an empty bit of the control window.</p>
+	</details>
+	<details><summary>Companion or the browser can't connect</summary>
+		<ul>
+			<li>Are both machines on the same network? Does the address match the one in the control window? It can change when you move to a different venue.</li>
+			<li>There are two dots at the bottom of the control window. Both should be green. If one isn't, another program has taken that port. Change it under <b>Settings → Network</b>, and in Companion to match.</li>
+			<li>On Windows, the firewall may be blocking it. Allow TinRoof Timer on private networks.</li>
+		</ul>
+	</details>
+	<details><summary>A preset won't save</summary>
+		<p>Presets can hold a length of time, but not a time of day. Switch from <b>Until time of day</b> back to <b>Duration</b> and try again.</p>
+	</details>
+	<details><summary>I've made a mess of the settings</summary>
+		<p><b>File → Load default settings…</b> puts everything back the way it came. That includes your speaker list, presets and saved messages, so export the speakers first if you need them. The run log is left alone.</p>
+	</details>
 </section>
 </main>
 <script src="guide.js"></script>

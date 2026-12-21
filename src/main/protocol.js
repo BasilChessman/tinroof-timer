@@ -9,7 +9,7 @@
 //      SPEAKERS [json]  the speaker list [{n, name, time, done}]
 //    Pushed lines start with STATE or SPEAKERS, so they can't be mistaken for replies.
 
-const { parseDuration, parseTimeOfDay, hms } = require('./timer')
+const { parseDuration, parseTimeOfDay, hms, PACE_MAX } = require('./timer')
 const { stageView } = require('./view')
 
 function clock(d) {
@@ -49,6 +49,7 @@ function stateJson(v) {
 		warn: v.warn ?? '', // GREEN | AMBER | RED | OVER
 		progress: wholeSecondProgress(v), // 0..100
 		stopwatch: !!v.stopwatch,
+		pace: v.pace ?? 0, // percent faster than real time, 0 = normal
 		message: v.message || '',
 		target: v.target ? clock(new Date(v.target)) : '', // end time when counting to a time of day
 		speaker: v.speakerName ?? v.label ?? '',
@@ -159,6 +160,16 @@ function handleCommand(raw, session, ctx) {
 			reply = s !== 0 && engine.jog(s * 1000) ? 'OK' : 'IGNORED'
 			break
 		}
+		case 'PACE': {
+			// percent faster than real time; 0 = normal; UP / DOWN = 1% steps
+			if (arg1 === 'UP' || arg1 === 'DOWN') {
+				reply = engine.stepPace(arg1 === 'UP' ? 1 : -1) ? 'OK' : 'IGNORED'
+				break
+			}
+			if (!/^\d+$/.test(parts[1] ?? '') || +parts[1] > PACE_MAX) break
+			reply = engine.setPace(+parts[1]) ? 'OK' : 'IGNORED'
+			break
+		}
 		case 'TARGET':
 		case 'TARGETSTART': {
 			const t = parseTimeOfDay(parts.slice(1).join(' '), engine.now())
@@ -183,7 +194,7 @@ function handleCommand(raw, session, ctx) {
 		case 'HELP':
 			reply =
 				'COMMANDS GO PAUSE TOGGLEPAUSE RESET [time] START <time> REMAINING STATE DISPLAY <TIMER|CLOCK|BLACK|TEST> ' +
-				'UPDATES <ON|OFF> VERSION MESSAGE <text|CLEAR|FLASH> JOG <min> JOGSEC <sec> PRESET <1-9> ' +
+				'UPDATES <ON|OFF> VERSION MESSAGE <text|CLEAR|FLASH> JOG <min> JOGSEC <sec> PRESET <1-9> PACE <0-15|UP|DOWN> ' +
 				'TARGET <hh:mm[:ss]> TARGETSTART <hh:mm[:ss]> SPEAKER <n|NEXT|PREV> CUE <n|NEXT|PREV>'
 			break
 		default:

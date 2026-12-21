@@ -6,13 +6,26 @@ if (isMac) document.querySelectorAll('.mod').forEach((k) => (k.textContent = 'âŒ
 const sections = [...document.querySelectorAll('main section')]
 const nav = document.getElementById('toc')
 const links = new Map()
-for (const s of sections) {
+const parts = [] // { label, sections }: the headings in the contents list
+sections.forEach((s, i) => {
+	if (s.dataset.part) {
+		const label = document.createElement('div')
+		label.className = 'part ' + s.className
+		label.textContent = s.dataset.part
+		nav.appendChild(label)
+		parts.push({ label, sections: [] })
+	}
+	parts[parts.length - 1].sections.push(s)
+	s.querySelector('.head span').textContent = i + 1
 	const a = document.createElement('a')
 	a.href = '#' + s.id
-	a.textContent = s.querySelector('h2').textContent
+	a.className = s.className
+	const n = document.createElement('i')
+	n.textContent = i + 1
+	a.append(n, s.querySelector('h2').textContent)
 	nav.appendChild(a)
 	links.set(s, a)
-}
+})
 
 function markCurrent() {
 	const shown = sections.filter((s) => !s.hidden)
@@ -36,6 +49,9 @@ function filter() {
 		links.get(s).hidden = !match
 		if (match) hits++
 	}
+	for (const p of parts) p.label.hidden = p.sections.every((x) => x.hidden)
+	// a match may be inside a closed answer
+	document.querySelectorAll('details').forEach((d) => (d.open = words.length > 0 && words.some((w) => d.textContent.toLowerCase().includes(w))))
 	document.getElementById('intro').hidden = words.length > 0
 	document.getElementById('noHits').hidden = hits > 0
 	markCurrent()

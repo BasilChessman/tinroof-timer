@@ -7,6 +7,7 @@ const { EventEmitter } = require('node:events')
 const MAX_MS = (99 * 3600 + 59 * 60 + 59) * 1000 // 99:59:59
 const STATES = Object.freeze({ STOPPED: 'STOPPED', PLAYING: 'PLAYING', PAUSED: 'PAUSED' })
 const MODES = Object.freeze(['TIMER', 'CLOCK', 'BLACK', 'TEST'])
+const PACE_MAX = 15 // percent faster than real time
 const MESSAGE_MAX = 90 // longer messages are truncated
 
 function pad2(n) {
@@ -88,12 +89,45 @@ class TimerEngine extends EventEmitter {
 		this.target = null // epoch ms when counting down to a time of day
 		this.label = '' // e.g. current speaker name
 		this.tag = '' // caller's id for the label (e.g. speaker id), copied into run records
+		this.pace = 0 // percent faster than real time, until zero (never in overtime)
+		this.shavedAtAnchor = 0 // ms the pace had taken off by the anchor time
 		this.run = null // the run in progress: set by go() from stopped, ended by reset/finish
 	}
 
 	// ---- derived values -------------------------------------------------
 	get stopwatch() {
 		return this.target == null && this.duration === 0
+	}
+
+	/** Pace only applies to durations: an end time of day is fixed, and a stopwatch has no end. */
+	canPace() {
+		return this.target == null && !this.stopwatch
+	}
+
+	_rate() {
+		return this.canPace() ? 1 + this.pace / 100 : 1
+	}
+
+	/** Remaining ms after dt ms of real running time: quicker down to zero, then real time in overtime. */
+	_remainingAfter(dt) {
+		const r = this.remainingAtAnchor
+		const rate = this._rate()
+		if (rate === 1 || r <= 0) return r - dt
+		const toZero = r / rate
+		return dt <= toZero ? r - dt * rate : toZero - dt
+	}
+
+	/** Ms the pace has taken off so far. */
+	shavedMs() {
+		if (this.state !== STATES.PLAYING || !this.canPace()) return this.shavedAtAnchor
+		const dt = this.now() - this.anchor
+		return this.shavedAtAnchor + (this.remainingAtAnchor - this._remainingAfter(dt) - dt)
+	}
+
+	/** Ms the pace will have taken off by the time the countdown reaches zero. */
+	shavedAtZeroMs() {
+		const r = Math.max(0, this.remainingMs())
+		return this.shavedMs() + r - r / this._rate()
 	}
 
 	remainingMs() {
@@ -109,7 +143,7 @@ class TimerEngine extends EventEmitter {
 			return this.state === STATES.STOPPED ? Math.max(0, r) : r
 		}
 		if (this.state === STATES.PLAYING) {
-			const r = this.remainingAtAnchor - (this.now() - this.anchor)
+			const r = this._remainingAfter(this.now() - this.anchor)
 			if (this.stopAtZero && !this.stopwatch && r <= 0) {
 				this._finish()
 				return 0
@@ -139,14 +173,17 @@ class TimerEngine extends EventEmitter {
 		if (this.target != null) return this.target
 		if (this.stopwatch || this.state === STATES.STOPPED) return null
 		// from the anchor, not now(), so it doesn't wobble by a millisecond while running
-		if (this.state === STATES.PLAYING) return this.anchor + this.remainingAtAnchor
-		return this.now() + this.remainingMs()
+		// this is the real end time, so it includes what the pace will take off
+		const r = this.remainingAtAnchor
+		const left = r > 0 ? r / this._rate() : r
+		return (this.state === STATES.PLAYING ? this.anchor : this.now()) + left
 	}
 
 	// ---- control --------------------------------------------------------
 	_finish() {
 		// ran until zero: elapsed grows by the time that was left at the last anchor
-		const left = this.target != null ? Math.max(0, this.target - this.anchor) : this.remainingAtAnchor
+		const left = this.target != null ? Math.max(0, this.target - this.anchor) : this.remainingAtAnchor / this._rate()
+		if (this.target == null) this.shavedAtAnchor += this.remainingAtAnchor - left
 		this.state = STATES.STOPPED
 		this.elapsedAtAnchor += left
 		this.remainingAtAnchor = 0
@@ -169,15 +206,23 @@ class TimerEngine extends EventEmitter {
 		if (elapsed < 1000) return // started and stopped straight away: not worth recording
 		const ran = Math.floor(elapsed / 1000)
 		const rem = this.stopwatch ? 0 : displaySeconds(remaining)
+		let planned = Math.max(0, ran + rem)
+		let over = Math.max(0, -rem)
+		const shaved = this.shavedMs()
+		if (shaved > 0) {
+			// the log is real time: what they were given, and whether they really went past it
+			planned = Math.max(0, Math.round((elapsed + remaining + shaved) / 1000))
+			over = Math.max(0, ran - planned)
+		}
 		this.emit('run', {
 			label: run.label,
 			tag: run.tag,
 			startedAt: run.startedAt,
 			endedAt: this.now(),
 			stopwatch: this.stopwatch,
-			plannedSeconds: this.stopwatch ? 0 : Math.max(0, ran + rem),
+			plannedSeconds: this.stopwatch ? 0 : planned,
 			ranSeconds: ran,
-			overSeconds: Math.max(0, -rem),
+			overSeconds: over,
 		})
 	}
 
@@ -195,6 +240,7 @@ class TimerEngine extends EventEmitter {
 			this.remainingAtAnchor = this.duration
 			this.elapsedAtAnchor = 0
 			this.finished = false
+			this._clearPace()
 		}
 		this.anchor = this.now()
 		if (!this.run) this.run = { label: this.label, tag: this.tag, startedAt: this.anchor }
@@ -207,6 +253,7 @@ class TimerEngine extends EventEmitter {
 		if (this.state !== STATES.PLAYING) return false
 		const r = this.remainingMs()
 		if (this.state !== STATES.PLAYING) return false // stopAtZero fired
+		this.shavedAtAnchor = this.shavedMs()
 		this.elapsedAtAnchor = this.elapsedMs()
 		this.remainingAtAnchor = r
 		this.state = STATES.PAUSED
@@ -226,6 +273,7 @@ class TimerEngine extends EventEmitter {
 	reset(ms) {
 		if (ms != null && (!Number.isFinite(ms) || ms < 0 || ms > MAX_MS)) return false
 		this._endRun()
+		this._clearPace()
 		if (ms != null) {
 			this.duration = Math.round(ms)
 			this.target = null
@@ -254,6 +302,7 @@ class TimerEngine extends EventEmitter {
 		const left = epochMs - this.now()
 		if (!Number.isFinite(epochMs) || left <= 0 || left > MAX_MS) return false
 		this._endRun()
+		this._clearPace()
 		this.target = epochMs
 		this.label = ''
 		this.tag = ''
@@ -313,6 +362,7 @@ class TimerEngine extends EventEmitter {
 			return true
 		}
 		if (this.state === STATES.PLAYING) {
+			this.shavedAtAnchor = this.shavedMs()
 			this.remainingAtAnchor = next
 			this.elapsedAtAnchor = this.elapsedMs()
 			this.anchor = this.now()
@@ -325,6 +375,38 @@ class TimerEngine extends EventEmitter {
 		}
 		this.emit('change', 'jog')
 		return true
+	}
+
+	_clearPace() {
+		this.pace = 0
+		this.shavedAtAnchor = 0
+	}
+
+	/**
+	 * Run the countdown a few percent fast (0 = real time) so it reaches zero early. The time shown
+	 * never jumps. Lasts until the next reset or new time, so it can't carry over to the next speaker.
+	 */
+	setPace(percent) {
+		const p = Number(percent)
+		if (!Number.isFinite(p) || p < 0 || p > PACE_MAX) return false
+		if (p > 0 && !this.canPace()) return false
+		if (this.state === STATES.PLAYING && this.canPace()) {
+			const r = this.remainingMs()
+			if (this.state !== STATES.PLAYING) return false // stopAtZero fired
+			this.shavedAtAnchor = this.shavedMs()
+			this.elapsedAtAnchor = this.elapsedMs()
+			this.remainingAtAnchor = r
+			this.anchor = this.now()
+		}
+		this.pace = p
+		this.emit('change', 'pace')
+		return true
+	}
+
+	/** Fine tuning: nudge the pace by a few percent, stopping at 0 and PACE_MAX. */
+	stepPace(delta) {
+		const p = Math.max(0, Math.min(PACE_MAX, this.pace + Number(delta)))
+		return p !== this.pace && this.setPace(p)
 	}
 
 	setMode(mode) {
@@ -389,8 +471,12 @@ class TimerEngine extends EventEmitter {
 			finished: this.finished,
 			target: this.target, // epoch ms in time-of-day mode, else null
 			label: this.label,
+			pace: this.pace,
+			canPace: this.canPace(),
+			shavedSeconds: Math.round(this.shavedMs() / 1000),
+			shavedAtZeroSeconds: this.canPace() ? Math.round(this.shavedAtZeroMs() / 1000) : 0,
 		}
 	}
 }
 
-module.exports = { TimerEngine, STATES, MODES, MAX_MS, MESSAGE_MAX, parseDuration, parseTimeOfDay, hms, pad2, displaySeconds }
+module.exports = { TimerEngine, STATES, MODES, MAX_MS, MESSAGE_MAX, PACE_MAX, parseDuration, parseTimeOfDay, hms, pad2, displaySeconds }

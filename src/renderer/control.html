@@ -16,7 +16,7 @@
       <div class="preview-tag" id="previewTag">OUTPUT</div>
     </div>
 
-    <div class="status">
+    <div class="status t-tin">
       <div class="stat stat-main">
         <div class="stat-label" id="stRemainingLabel">Remaining</div>
         <div class="stat-value" id="stRemaining">--:--:--</div>
@@ -41,7 +41,7 @@
       <button id="btnReset" class="btn btn-reset" title="R">↺ RESET</button>
     </div>
 
-    <div class="jog">
+    <div class="jog t-mustard">
       <span class="group-label">Jog</span>
       <button class="btn btn-jog" data-jog="-300">−5m</button>
       <button class="btn btn-jog" data-jog="-60">−1m</button>
@@ -50,18 +50,28 @@
       <button class="btn btn-jog" data-jog="60">+1m</button>
       <button class="btn btn-jog" data-jog="300">+5m</button>
     </div>
+
+    <div class="pace t-clay" id="pace">
+      <span class="group-label" title="Runs the countdown slightly fast to win back time">Pace</span>
+      <span class="pace-step">
+        <button class="btn" data-pace-step="-1" title="1% slower">−1%</button>
+        <span id="paceNow" title="Current pace">0%</span>
+        <button class="btn" data-pace-step="1" title="1% faster">+1%</button>
+      </span>
+      <div class="pace-info"><div id="paceInfo"></div><div class="pace-warn" id="paceWarn"></div></div>
+    </div>
   </section>
 
   <!-- RIGHT: time entry, presets, display mode, message -->
   <section class="col-right">
     <div class="seg right-tabs" id="rightTabs">
-      <button data-rtab="speakers">Speakers</button>
-      <button data-rtab="time">Time &amp; Presets</button>
-      <button data-rtab="log">Run log</button>
+      <button class="t-blue" data-rtab="speakers">Speakers</button>
+      <button class="t-teal" data-rtab="time">Time &amp; Presets</button>
+      <button class="t-stone" data-rtab="log">Run log</button>
     </div>
 
     <div class="rtab" data-rtab="speakers">
-      <div class="panel panel-speakers">
+      <div class="panel panel-speakers t-blue">
         <div class="panel-title">
           <span>Speakers <span class="hint" id="spkCount"></span></span>
           <span class="hint">click to start · Shift-click to cue</span>
@@ -78,7 +88,7 @@
     </div>
 
     <div class="rtab" data-rtab="log" hidden>
-      <div class="panel panel-log">
+      <div class="panel panel-log t-stone">
         <div class="panel-title">
           <span>Run log <span class="hint" id="logCount"></span></span>
           <span class="hint">how long each timer actually ran</span>
@@ -100,7 +110,7 @@
     </div>
 
     <div class="rtab" data-rtab="time" hidden>
-      <div class="panel">
+      <div class="panel t-teal">
         <div class="panel-title">
           <span>Set time</span>
           <span class="seg seg-mini" id="entryMode">
@@ -123,14 +133,14 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel t-indigo">
         <div class="panel-title">Presets <span class="hint">click to load · <span id="modKey">Ctrl</span>-click to save the Set time value</span></div>
         <div class="presets" id="presets"></div>
         <div class="toast" id="presetToast" hidden></div>
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel t-green">
       <div class="panel-title">Display</div>
       <div class="seg" id="modeSeg">
         <button data-mode="TIMER">Timer</button>
@@ -140,7 +150,7 @@
       </div>
     </div>
 
-    <div class="panel panel-msg">
+    <div class="panel panel-msg t-plum">
       <div class="panel-title">Message <span class="hint" id="msgCount">0/90</span></div>
       <textarea id="msgText" maxlength="90" rows="2" placeholder="Type a message for the speaker… (Enter to send)"></textarea>
       <div class="msg-buttons">
@@ -156,7 +166,7 @@
     </div>
   </section>
 
-  <footer class="footer">
+  <footer class="footer t-tin">
     <div class="net" id="netInfo">Network: starting…</div>
     <div class="footer-buttons">
       <button id="btnOutput" class="btn btn-small">Hide output</button>
@@ -167,7 +177,7 @@
 </div>
 
 <!-- SETTINGS DIALOG -->
-<dialog id="dlgSettings" class="dialog">
+<dialog id="dlgSettings" class="dialog t-tin">
   <form method="dialog" class="dlg-inner">
     <header class="dlg-head">
       <h2>Settings</h2>
@@ -280,7 +290,7 @@
   </form>
 </dialog>
 
-<dialog id="dlgAbout" class="dialog dialog-small">
+<dialog id="dlgAbout" class="dialog dialog-small t-tin">
   <form method="dialog" class="dlg-inner">
     <div class="dlg-body about">
       <h2>TinRoof Timer</h2>

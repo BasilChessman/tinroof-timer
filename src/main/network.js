@@ -203,7 +203,9 @@ class NetworkServices {
 	}
 
 	webPayload(view) {
-		return { view, settings: this.publicSettings() }
+		// the web view may be the speaker's screen: don't send it the pace
+		const { pace, canPace, shavedSeconds, shavedAtZeroSeconds, ...stage } = view
+		return { view: stage, settings: this.publicSettings() }
 	}
 
 	publicSettings() {
