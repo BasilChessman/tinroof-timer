@@ -1,7 +1,7 @@
 {
   "name": "tinroof-timer",
   "productName": "TinRoof Timer",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "Cross-platform speaker countdown timer with remote control and a Bitfocus Companion module",
   "main": "src/main/main.js",
   "author": "BasilChessman",

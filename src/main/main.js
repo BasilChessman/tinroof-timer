@@ -24,6 +24,7 @@ let runLog
 let net
 let controlWin = null
 let outputWin = null
+let guideWin = null
 let outputKey = '' // identifies the current output placement so we only rebuild when needed
 let lastSoundSeconds = null
 let autoMessage = '' // the message shown by "Message at zero", until the timer is reset
@@ -144,6 +145,34 @@ function showControl() {
 	controlWin.show()
 	controlWin.moveTop()
 	controlWin.focus()
+}
+
+/** Help → User Guide: a normal window with the guide that ships inside the app (works offline). */
+function openGuide() {
+	if (guideWin) {
+		if (guideWin.isMinimized()) guideWin.restore()
+		guideWin.show()
+		guideWin.focus()
+		return
+	}
+	guideWin = new BrowserWindow({
+		width: 1040,
+		height: 780,
+		minWidth: 480,
+		minHeight: 400,
+		title: 'TinRoof Timer User Guide',
+		backgroundColor: '#14161a',
+		alwaysOnTop: !!S().alwaysOnTopControl, // or it would open behind the control window
+		autoHideMenuBar: true,
+		webPreferences: { contextIsolation: true, nodeIntegration: false },
+	})
+	guideWin.loadFile(path.join(RENDERER, 'guide', 'index.html'))
+	// web links open in the browser, never in the guide window
+	guideWin.webContents.setWindowOpenHandler(({ url }) => {
+		if (/^https?:\/\//.test(url)) shell.openExternal(url)
+		return { action: 'deny' }
+	})
+	guideWin.on('closed', () => (guideWin = null))
 }
 
 function toggleOutput() {
@@ -311,6 +340,8 @@ function buildMenu() {
 		{
 			role: 'help',
 			submenu: [
+				{ label: 'User Guide', accelerator: 'F1', click: openGuide },
+				{ type: 'separator' },
 				{ label: 'About TinRoof Timer', click: () => controlWin?.webContents.send('open-about') },
 				{ label: 'Open Web View', click: () => shell.openExternal(`http://127.0.0.1:${S().webPort}/`) },
 			],
@@ -334,6 +365,7 @@ function applySystemSettings() {
 		if (app.getLoginItemSettings().openAtLogin !== want) app.setLoginItemSettings({ openAtLogin: want })
 	} catch {}
 	controlWin?.setAlwaysOnTop(!!S().alwaysOnTopControl)
+	guideWin?.setAlwaysOnTop(!!S().alwaysOnTopControl)
 }
 
 /** Write an exported file; tell the user if it fails (read-only folder, file open in Excel, ...). */

@@ -8,10 +8,10 @@ A countdown timer for show operators that runs on Windows and macOS. It comes wi
 
 | Platform | File |
 |---|---|
-| Windows installer (recommended) | [TinRoof-Timer-Setup-1.5.3.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.3/TinRoof-Timer-Setup-1.5.3.exe) |
-| Windows portable (no install) | [TinRoof-Timer-1.5.3-Portable.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.3/TinRoof-Timer-1.5.3-Portable.exe) |
-| macOS (Apple Silicon and Intel) | [TinRoof-Timer-1.5.3-macOS-Universal.dmg](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.3/TinRoof-Timer-1.5.3-macOS-Universal.dmg) |
-| Bitfocus Companion module (optional) | [tinroof-timer-companion-module-1.5.3.tgz](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.3/tinroof-timer-companion-module-1.5.3.tgz) |
+| Windows installer (recommended) | [TinRoof-Timer-Setup-1.5.4.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/TinRoof-Timer-Setup-1.5.4.exe) |
+| Windows portable (no install) | [TinRoof-Timer-1.5.4-Portable.exe](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/TinRoof-Timer-1.5.4-Portable.exe) |
+| macOS (Apple Silicon and Intel) | [TinRoof-Timer-1.5.4-macOS-Universal.dmg](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/TinRoof-Timer-1.5.4-macOS-Universal.dmg) |
+| Bitfocus Companion module (optional) | [tinroof-timer-companion-module-1.5.4.tgz](https://github.com/BasilChessman/tinroof-timer/releases/download/v1.5.4/tinroof-timer-companion-module-1.5.4.tgz) |
 
 The builds aren't code-signed yet. On Windows, click **More info → Run anyway** the first time. On a Mac, right-click the app and choose **Open**. The [release notes](https://github.com/BasilChessman/tinroof-timer/releases/latest) explain which file to pick.
 
@@ -38,6 +38,7 @@ The builds aren't code-signed yet. On Windows, click **More info → Run anyway*
 - UDP remote-display broadcast on port 61003 (`IDCT:` packets) with the display's warning color and overtime flash
 - Web view on port 8181 (`/` live display, `/timer.txt`), discoverable in the Windows Network browser (UPnP/SSDP)
 - Windows and macOS (universal: Intel and Apple Silicon)
+- Illustrated user guide built into the app: **Help → User Guide** (F1)
 
 Keyboard shortcuts in the control window: **Space** go/pause · **R** reset · **1–9** load a preset (Shift+number saves the Set time value) · **N / P** start the next or previous speaker (Shift cues without starting) · **+ / −** jog 1 minute · **T / C / B** timer, clock or black · **M** go to the message box · **Esc** clear the message. Ctrl/⌘+1–4 switches display mode from the menu, and Ctrl/⌘+D shows or hides the output.
 
@@ -117,5 +118,6 @@ src/main/network.js    TCP server, UDP broadcast, HTTP web view/API, SSDP
 src/main/view.js       formatting, colors, warning levels
 src/main/main.js       Electron windows, menus, IPC, settings, sounds
 src/renderer/          control UI, output window, web view (shared display.js)
+src/renderer/guide/    user guide opened from the Help menu
 companion-module/      Bitfocus Companion module
 ```
